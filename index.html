@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Kuyruk Laboratuvarı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday teaching: an MTK363 lab sheet, calm and exact
+   IDEA a journal plate of a data structure: cells, indices and pointers drawn like a textbook figure, but live
+   PICTURE the selected queue drawn large (array row, ring, or heap tree) with front/rear pointers moving
+   COLOUR white / ink #14110f, ultramarine #1d2bd8 for front, carmine #c1121f for rear, cool grey for dead cells; night #0d0e18
+   TYPE Spectral 700 titles + Inter text + JetBrains Mono for code and index arithmetic
+   LAYOUT laptop: picture 64% | controls 36%, log under picture; phone: title, tabs, picture, controls, log */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--dim:light-dark(#5b5f6b,#a3a6b4);--line:light-dark(#d9dbe3,#2c2f42);--soft:light-dark(#f3f4f8,#161827);--cell:light-dark(#ffffff,#1b1e30);--fr:light-dark(#1d2bd8,#7d89ff);--re:light-dark(#c1121f,#ff6b74);--dead:light-dark(#e7e8ee,#24273a);--hi:light-dark(#fff1c7,#4a3d12);--gr:light-dark(#0a7a3d,#56d364)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(25px,3vw,34px)}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+code,.mono{font-family:'JetBrains Mono',monospace;font-size:.92em}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--soft)}
+.lead{color:var(--dim)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-size:14px;font-weight:500}
+nav.scroll a:hover{background:var(--soft)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:64px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 12px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--fr)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--fr);outline-offset:2px}
+button.on{background:var(--fr);border-color:var(--fr);color:#fff}
+button.pri{background:var(--fr);border-color:var(--fr);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.lab{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.plate{border:1px solid var(--line);border-radius:10px;background:var(--cell);display:flex;flex-direction:column}
+.fig{position:relative;min-height:380px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg{font-family:Inter,system-ui,sans-serif}
+svg text{paint-order:stroke;stroke:var(--cell);stroke-width:4px}
+.status{padding:10px 14px;border-top:1px solid var(--line);font:14px 'JetBrains Mono',monospace;min-height:46px;overflow-wrap:anywhere}
+.status.err{color:var(--re)}
+.ctl{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--soft)}
+.ctl label{font-size:14px;color:var(--dim);display:block;margin-bottom:4px}
+.ctl input{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink)}
+.inrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.fact span{font-size:13px;color:var(--dim);display:block}
+.fact b{font:600 20px 'JetBrains Mono',monospace;white-space:nowrap}
+.log{margin-top:12px;border:1px solid var(--line);border-radius:10px;max-height:220px;overflow:auto;background:var(--cell)}
+.log ol{margin:0;padding:8px 14px 8px 44px;font:13.5px/1.7 'JetBrains Mono',monospace}
+.log li::marker{color:var(--dim)}
+.log .py{color:var(--fr)}.log .ex{color:var(--dim)}
+.note{border-left:4px solid var(--fr);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px;margin-top:12px;max-width:none}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--dim);font-weight:600}
+td.c{font-family:'JetBrains Mono',monospace;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.good{color:light-dark(#1a7f37,#56d364)}.bad{color:var(--re)}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:12px}
+.chart{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--cell)}
+.chart .fig{min-height:300px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:6px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.codebox{border:1px solid var(--line);border-radius:10px;background:light-dark(#f7f7fa,#11131f)}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;font:14px 'JetBrains Mono',monospace;color:var(--dim)}
+pre{margin:0;padding:14px;overflow-x:auto;font:13.5px/1.55 'JetBrains Mono',monospace;max-height:520px}
+.cm{color:light-dark(#6a737d,#8b949e)}.kw{color:light-dark(#1d2bd8,#8fa0ff)}.s{color:light-dark(#0a7a3d,#7ee2a8)}.nu{color:light-dark(#c1121f,#ff8f96)}
+.q{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--cell)}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.q button.ok{background:light-dark(#dff3e4,#16351f);border-color:light-dark(#1a7f37,#56d364)}
+.q button.no{background:light-dark(#fbe1e3,#3d1418);border-color:var(--re)}
+.q .fb{margin-top:8px;font-size:15px;color:var(--dim);min-height:1.5em}
+footer{color:var(--dim);font-size:14px}
+@media(max-width:900px){.lab,.charts{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--dim);font-family:Inter,sans-serif}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="scroll" aria-label="Bölümler"><a href="#lab">Laboratuvar</a><a href="#karmasiklik">Zaman karmaşıklığı</a><a href="#olcum">Ölçümler</a><a href="#kod">Python kodları</a><a href="#quiz">Kendini dene</a></nav>
+
+<section class="band" id="lab"><div class="wrap">
+  <h1>Python ile kuyruklar: doğrusal, dairesel ve öncelikli</h1>
+  <p class="lead">Bir kuyruk türü seçin, eleman ekleyip çıkarın. Her işlemin Python karşılığı ve indis hesabı aşağıdaki kayıtta görünür. Kapasite 8; öncelikli kuyruk en fazla 15 eleman alır.</p>
+  <div class="tabs" role="tablist" aria-label="Kuyruk türü">
+    <button role="tab" data-m="lin">Doğrusal kuyruk</button>
+    <button role="tab" data-m="cir">Dairesel kuyruk</button>
+    <button role="tab" data-m="pq">Öncelikli kuyruk (min-heap)</button>
+  </div>
+  <div class="lab">
+    <div>
+      <div class="plate">
+        <div class="fig" id="fig"><svg id="sv" role="img" aria-label="Kuyruk çizimi"></svg></div>
+        <div class="status" id="status" aria-live="polite"></div>
+      </div>
+      <div class="log"><ol id="log"></ol></div>
+    </div>
+    <div class="ctl">
+      <div id="desc"></div>
+      <div class="inrow">
+        <div><label for="val">Değer</label><input id="val" type="number" value="42"></div>
+        <div id="prwrap"><label for="pri">Öncelik</label><input id="pri" type="number" value="5"></div>
+      </div>
+      <div class="btns">
+        <button class="pri" id="bEnq">enqueue</button>
+        <button id="bDeq">dequeue</button>
+        <button id="bPeek">peek</button>
+        <button id="bRnd">Rastgele 3 ekle</button>
+        <button id="bUndo">Geri al</button>
+        <button id="bReset">Sıfırla</button>
+      </div>
+      <div class="facts" id="facts"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="karmasiklik"><div class="wrap">
+  <h2>Zaman karmaşıklığı: hangi işlem ne kadar sürer?</h2>
+  <p>n kuyruktaki eleman sayısıdır. Asıl fark <code>dequeue</code> ve öncelikli kuyrukta <code>push</code> işlemlerinde ortaya çıkar.</p>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Yapı</th><th>enqueue / push</th><th>dequeue / pop</th><th>peek</th><th>Bellek</th><th>Not</th></tr></thead>
+    <tbody>
+      <tr><td>Python listesi, <code>list.pop(0)</code></td><td class="c good">O(1)*</td><td class="c bad">O(n)</td><td class="c good">O(1)</td><td class="c">O(n)</td><td>pop(0) kalan tüm elemanları bir sola kaydırır</td></tr>
+      <tr><td>Doğrusal kuyruk (dizi, front/rear)</td><td class="c good">O(1)</td><td class="c good">O(1)</td><td class="c good">O(1)</td><td class="c">O(kapasite)</td><td>Boşalan hücreler tekrar kullanılmaz (yalancı taşma)</td></tr>
+      <tr><td>Dairesel kuyruk</td><td class="c good">O(1)</td><td class="c good">O(1)</td><td class="c good">O(1)</td><td class="c">O(kapasite)</td><td>İndisler <code>% kapasite</code> ile başa döner</td></tr>
+      <tr><td><code>collections.deque</code></td><td class="c good">O(1)</td><td class="c good">O(1)</td><td class="c good">O(1)</td><td class="c">O(n)</td><td>Python'da FIFO için önerilen hazır yapı</td></tr>
+      <tr><td>Öncelikli: sıralı liste</td><td class="c bad">O(n)</td><td class="c good">O(1)</td><td class="c good">O(1)</td><td class="c">O(n)</td><td>Yer bulma O(log n) ama araya ekleme O(n)</td></tr>
+      <tr><td>Öncelikli: ikili yığın (<code>heapq</code>)</td><td class="c">O(log n)</td><td class="c">O(log n)</td><td class="c good">O(1)</td><td class="c">O(n)</td><td>Yükseklik ⌊log₂ n⌋; 15 elemanda en fazla 3 takas</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lead" style="margin-top:8px">* Amortize: liste ara sıra büyürken kopyalanır, ortalamada sabit süre.</p>
+</div></section>
+
+<section class="band" id="olcum"><div class="wrap">
+  <h2>n iki katına çıkınca süre kaç katına çıkıyor?</h2>
+  <p>Her yapıya n eleman ekleyip n eleman çıkardık; toplam süreyi ölçtük. Süre n ile 4 kat artıyorsa işlem başına maliyet O(n), yaklaşık 2 kat artıyorsa O(1) ya da O(log n) demektir.</p>
+  <div class="charts">
+    <div class="chart"><h3>FIFO: n enqueue + n dequeue</h3><div class="fig"><svg id="c1"></svg></div><div class="legend" id="l1"></div></div>
+    <div class="chart"><h3>Öncelikli kuyruk: n push + n pop</h3><div class="fig"><svg id="c2"></svg></div><div class="legend" id="l2"></div></div>
+  </div>
+  <div class="tbl" style="margin-top:16px"><table>
+    <thead id="mh"></thead><tbody id="mb"></tbody>
+  </table></div>
+  <p class="note">160 000 elemanda <code>list.pop(0)</code> 1,86 saniye sürdü, <code>deque</code> 7 milisaniye: yaklaşık 270 kat fark. Elle yazılmış <code>MinHeap</code> ile <code>heapq</code> aynı karmaşıklıkta, ama <code>heapq</code> C ile yazıldığı için yaklaşık 7 kat hızlı. Ölçüm: Python 3.13.18, en iyi 3–5 tekrar.</p>
+</div></section>
+
+<section class="band alt" id="kod"><div class="wrap">
+  <h2>Python kodları</h2>
+  <p class="lead">Üç dosya da çalıştırıldı ve <code>deque</code> ile <code>sorted</code> sonuçlarına karşı binlerce rastgele işlemle test edildi.</p>
+  <div class="tabs" id="ctabs"></div>
+  <div class="codebox"><div class="codehead"><span id="cname"></span><button id="ccopy">Kopyala</button></div><pre id="ccode"></pre></div>
+</div></section>
+
+<section class="band" id="quiz"><div class="wrap">
+  <h2>Kendini dene</h2>
+  <div id="qs"></div>
+</div></section>
+
+<footer class="band alt"><div class="wrap">MTK363 Bilgisayar Algoritmalarına Giriş · Prof. Dr. Haşmet Gürçay, Hacettepe Üniversitesi Matematik Bölümü.</div></footer>
+
+<script type="text/plain" id="f1">"""Doğrusal kuyruk (linear queue): FIFO — ilk giren ilk çıkar.
+
+Üç gerçekleştirim:
+  1) DogrusalKuyruk  : sabit kapasiteli dizi, front/rear indisleri
+  2) ListeKuyrugu    : Python listesi, list.pop(0)  -> dequeue O(n)
+  3) collections.deque ile hazır kuyruk           -> her iki uç O(1)
+"""
+from collections import deque
+
+
+class DogrusalKuyruk:
+    """Sabit kapasiteli dizi üzerinde doğrusal kuyruk.
+
+    front: ilk elemanın indisi, rear: son elemanın indisi.
+    Eleman çıkınca front ilerler ama boşalan hücre bir daha kullanılmaz.
+    Bu yüzden rear dizinin sonuna gelince, önde boş yer olsa bile
+    kuyruk "dolu" görünür (yalancı taşma / false overflow).
+    """
+
+    def __init__(self, kapasite):
+        self.dizi = [None] * kapasite
+        self.kapasite = kapasite
+        self.front = 0
+        self.rear = -1
+
+    def bos_mu(self):                      # O(1)
+        return self.front > self.rear
+
+    def dolu_mu(self):                     # O(1)
+        return self.rear == self.kapasite - 1
+
+    def enqueue(self, x):                  # O(1)
+        if self.dolu_mu():
+            raise OverflowError("Kuyruk dolu (rear dizinin sonunda)")
+        self.rear += 1
+        self.dizi[self.rear] = x
+
+    def dequeue(self):                     # O(1)
+        if self.bos_mu():
+            raise IndexError("Kuyruk boş")
+        x = self.dizi[self.front]
+        self.dizi[self.front] = None
+        self.front += 1
+        return x
+
+    def peek(self):                        # O(1)
+        if self.bos_mu():
+            raise IndexError("Kuyruk boş")
+        return self.dizi[self.front]
+
+    def __len__(self):
+        return self.rear - self.front + 1
+
+
+class ListeKuyrugu:
+    """Python listesiyle kuyruk: kısa ama dequeue O(n)."""
+
+    def __init__(self):
+        self.liste = []
+
+    def enqueue(self, x):                  # O(1) amortize
+        self.liste.append(x)
+
+    def dequeue(self):                     # O(n): kalan tüm elemanlar bir sola kayar
+        return self.liste.pop(0)
+
+    def __len__(self):
+        return len(self.liste)
+
+
+if __name__ == "__main__":
+    q = DogrusalKuyruk(5)
+    for x in [10, 20, 30, 40, 50]:
+        q.enqueue(x)
+    print(q.dequeue(), q.dequeue())        # 10 20
+    print("Eleman sayısı:", len(q))        # 3
+    try:
+        q.enqueue(60)                      # önde 2 boş hücre var ama...
+    except OverflowError as e:
+        print("Hata:", e)                  # yalancı taşma
+
+    d = deque()
+    d.append("a"); d.append("b"); d.append("c")
+    print(d.popleft(), list(d))            # a ['b', 'c']
+</script>
+<script type="text/plain" id="f2">"""Dairesel kuyruk (circular queue / ring buffer).
+
+Dizinin sonu başına bağlanmış gibi düşünülür:
+    sonraki indis = (indis + 1) % kapasite
+Böylece dequeue ile boşalan hücreler yeniden kullanılır,
+doğrusal kuyruktaki yalancı taşma ortadan kalkar.
+Tüm işlemler O(1).
+"""
+
+
+class DaireselKuyruk:
+    def __init__(self, kapasite):
+        self.dizi = [None] * kapasite
+        self.kapasite = kapasite
+        self.front = 0      # ilk elemanın indisi
+        self.boyut = 0      # eleman sayısı (dolu/boş ayrımı için)
+
+    def bos_mu(self):                      # O(1)
+        return self.boyut == 0
+
+    def dolu_mu(self):                     # O(1)
+        return self.boyut == self.kapasite
+
+    def enqueue(self, x):                  # O(1)
+        if self.dolu_mu():
+            raise OverflowError("Kuyruk dolu")
+        rear = (self.front + self.boyut) % self.kapasite
+        self.dizi[rear] = x
+        self.boyut += 1
+
+    def dequeue(self):                     # O(1)
+        if self.bos_mu():
+            raise IndexError("Kuyruk boş")
+        x = self.dizi[self.front]
+        self.dizi[self.front] = None
+        self.front = (self.front + 1) % self.kapasite
+        self.boyut -= 1
+        return x
+
+    def peek(self):                        # O(1)
+        if self.bos_mu():
+            raise IndexError("Kuyruk boş")
+        return self.dizi[self.front]
+
+    @property
+    def rear(self):
+        return (self.front + self.boyut - 1) % self.kapasite
+
+    def __len__(self):
+        return self.boyut
+
+    def __repr__(self):
+        return f"DaireselKuyruk(dizi={self.dizi}, front={self.front}, rear={self.rear}, boyut={self.boyut})"
+
+
+if __name__ == "__main__":
+    q = DaireselKuyruk(5)
+    for x in [10, 20, 30, 40, 50]:
+        q.enqueue(x)
+    q.dequeue(); q.dequeue()               # 10 ve 20 çıktı, 0 ve 1 boşaldı
+    q.enqueue(60)                          # rear = (2 + 3) % 5 = 0
+    q.enqueue(70)                          # rear = (2 + 4) % 5 = 1
+    print(q)
+    # DaireselKuyruk(dizi=[60, 70, 30, 40, 50], front=2, rear=1, boyut=5)
+    print([q.dequeue() for _ in range(5)]) # [30, 40, 50, 60, 70]
+</script>
+<script type="text/plain" id="f3">"""Öncelikli kuyruk (priority queue): en küçük öncelik değeri önce çıkar.
+
+Üç gerçekleştirim:
+  1) SiraliListePQ : liste hep sıralı tutulur -> insert O(n), çıkar O(1)
+  2) MinHeap       : ikili yığın (binary heap), elle yazılmış
+                     -> insert O(log n), çıkar O(log n), en küçüğe bak O(1)
+  3) heapq         : Python'un hazır ikili yığın modülü
+Dizi üzerinde yığın: i. düğümün çocukları 2i+1 ve 2i+2, ebeveyni (i-1)//2.
+"""
+import bisect
+import heapq
+import itertools
+
+
+class SiraliListePQ:
+    def __init__(self):
+        self.liste = []                    # (öncelik, eleman) çiftleri, BÜYÜKTEN küçüğe
+
+    def push(self, oncelik, eleman):       # O(n): yer bulmak O(log n), kaydırmak O(n)
+        # eşit öncelikliler arasında yeni gelen öne (listenin başına doğru) yerleşir,
+        # böylece pop() eşitler arasında önce geleni verir
+        i = bisect.bisect_left(self.liste, -oncelik, key=lambda t: -t[0])
+        self.liste.insert(i, (oncelik, eleman))
+
+    def pop(self):                         # O(1): en küçük öncelik listenin sonunda
+        return self.liste.pop()
+
+    def __len__(self):
+        return len(self.liste)
+
+
+class MinHeap:
+    def __init__(self):
+        self.a = []
+
+    def push(self, x):                     # O(log n)
+        self.a.append(x)
+        i = len(self.a) - 1
+        while i > 0:                       # yukarı süz (sift up)
+            ebeveyn = (i - 1) // 2
+            if self.a[i] < self.a[ebeveyn]:
+                self.a[i], self.a[ebeveyn] = self.a[ebeveyn], self.a[i]
+                i = ebeveyn
+            else:
+                break
+
+    def pop(self):                         # O(log n)
+        if not self.a:
+            raise IndexError("Yığın boş")
+        en_kucuk = self.a[0]
+        son = self.a.pop()
+        if self.a:
+            self.a[0] = son
+            i, n = 0, len(self.a)
+            while True:                    # aşağı süz (sift down)
+                sol, sag = 2 * i + 1, 2 * i + 2
+                k = i
+                if sol < n and self.a[sol] < self.a[k]:
+                    k = sol
+                if sag < n and self.a[sag] < self.a[k]:
+                    k = sag
+                if k == i:
+                    break
+                self.a[i], self.a[k] = self.a[k], self.a[i]
+                i = k
+        return en_kucuk
+
+    def peek(self):                        # O(1)
+        return self.a[0]
+
+    def __len__(self):
+        return len(self.a)
+
+
+class OncelikliKuyruk:
+    """heapq tabanlı; eşit öncelikte geliş sırasını korur (kararlı)."""
+
+    def __init__(self):
+        self.yigin = []
+        self.sayac = itertools.count()     # eşitlik bozucu
+
+    def push(self, oncelik, eleman):       # O(log n)
+        heapq.heappush(self.yigin, (oncelik, next(self.sayac), eleman))
+
+    def pop(self):                         # O(log n)
+        oncelik, _, eleman = heapq.heappop(self.yigin)
+        return oncelik, eleman
+
+    def __len__(self):
+        return len(self.yigin)
+
+
+if __name__ == "__main__":
+    h = MinHeap()
+    for x in [7, 3, 9, 1, 5]:
+        h.push(x)
+    print("Yığın dizisi:", h.a)            # [1, 3, 9, 7, 5]
+    print([h.pop() for _ in range(5)])     # [1, 3, 5, 7, 9]
+
+    acil = OncelikliKuyruk()
+    acil.push(3, "Kırık kol")
+    acil.push(1, "Kalp krizi")
+    acil.push(2, "Yüksek ateş")
+    acil.push(1, "Trafik kazası")
+    while len(acil):
+        print(acil.pop())
+    # (1, 'Kalp krizi') (1, 'Trafik kazası') (2, 'Yüksek ateş') (3, 'Kırık kol')
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CAP=8, HCAP=15;
+const M={"n": [10000, 20000, 40000, 80000, 160000], "fifo": {"list.pop(0)": [5.63, 27.99, 113.98, 466.18, 1863.38], "deque": [0.38, 0.7, 1.49, 3.33, 6.85], "DaireselKuyruk": [2.06, 4.15, 8.31, 17.06, 34.95]}, "pq": {"Sıralı liste": [9.61, 28.77, 95.83, 337.43, 1266.73], "heapq": [2.47, 5.36, 11.36, 26.77, 61.76], "MinHeap (elle)": [18.54, 40.26, 87.78, 194.24, 437.91]}};
+let mode='cir', st=null, hist=[], logs=[], hi={};
+const fresh=m=>m==='lin'?{a:Array(CAP).fill(null),front:0,rear:-1}:m==='cir'?{a:Array(CAP).fill(null),front:0,size:0}:{a:[],cnt:0};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const DESC={
+  lin:'<h3>Doğrusal kuyruk</h3><p><code>rear</code> her eklemede bir artar, <code>front</code> her çıkarmada bir artar. Çıkan hücreler bir daha kullanılmaz: önde yer olsa bile <code>rear == 7</code> olunca kuyruk dolu sayılır.</p>',
+  cir:'<h3>Dairesel kuyruk</h3><p>Yeni eleman <code>(front + boyut) % 8</code> hücresine yazılır, <code>front</code> ise <code>(front + 1) % 8</code> ile ilerler. Dizinin sonu başına bağlanır, hiçbir hücre boşa gitmez.</p>',
+  pq:'<h3>Öncelikli kuyruk (min-heap)</h3><p>En küçük öncelik kökte durur. <code>push</code> elemanı sona koyup yukarı süzer, <code>pop</code> son elemanı köke taşıyıp aşağı süzer. Takas edilen düğümler sarıyla işaretlenir.</p>'
+};
+function say(msg,err){ $('status').textContent=msg; $('status').classList.toggle('err',!!err); }
+function addLog(py,ex){ logs.push([py,ex]); renderLog(); }
+function renderLog(){ const ol=$('log'); ol.innerHTML=logs.map(([p,e])=>`<li><span class="py"></span> <span class="ex"></span></li>`).join(''); [...ol.children].forEach((li,i)=>{li.children[0].textContent=logs[i][0]; li.children[1].textContent=logs[i][1]?'# '+logs[i][1]:'';}); ol.parentElement.scrollTop=1e9; }
+function save(){ hist.push({st:clone(st),logs:logs.length}); if(hist.length>60) hist.shift(); }
+function valNum(){ const v=parseInt($('val').value,10); return isNaN(v)?null:v; }
+function nextVal(){ const v=valNum(); $('val').value=v===null?1:v+1; }
+
+/* ---- operations (mirror the Python classes) ---- */
+const ops={
+ lin:{
+  enq(x){ if(st.rear===CAP-1){ const free=st.front; return [false,`OverflowError: rear = ${CAP-1}. Önde ${free} boş hücre var ama kullanılamaz (yalancı taşma).`]; }
+    st.rear++; st.a[st.rear]=x; hi={[st.rear]:'n'}; return [true,`rear = ${st.rear-1} + 1 = ${st.rear}`]; },
+  deq(){ if(st.front>st.rear) return [false,'IndexError: kuyruk boş']; const x=st.a[st.front]; st.a[st.front]=null; st.front++; hi={}; return [true,`${x} çıktı, front = ${st.front}`,x]; },
+  peek(){ return st.front>st.rear?[false,'IndexError: kuyruk boş']:[true,`ön eleman ${st.a[st.front]} (a[${st.front}])`]; },
+  len(){ return st.rear-st.front+1; }
+ },
+ cir:{
+  enq(x){ if(st.size===CAP) return [false,'OverflowError: kuyruk dolu (boyut = 8)']; const r=(st.front+st.size)%CAP; st.a[r]=x; st.size++; hi={[r]:'n'}; return [true,`rear = (${st.front} + ${st.size-1}) % 8 = ${r}`]; },
+  deq(){ if(!st.size) return [false,'IndexError: kuyruk boş']; const x=st.a[st.front], f0=st.front; st.a[f0]=null; st.front=(f0+1)%CAP; st.size--; hi={}; return [true,`${x} çıktı, front = (${f0} + 1) % 8 = ${st.front}`,x]; },
+  peek(){ return !st.size?[false,'IndexError: kuyruk boş']:[true,`ön eleman ${st.a[st.front]} (a[${st.front}])`]; },
+  len(){ return st.size; }
+ },
+ pq:{
+  enq(x,p){ if(st.a.length>=HCAP) return [false,'Bu çizimde en fazla 15 eleman (4 seviye) gösteriliyor']; const a=st.a; a.push([p,st.cnt++,x]); let i=a.length-1, sw=0; hi={[i]:'n'};
+    while(i>0){ const e=(i-1)>>1; if(lt(a[i],a[e])){ [a[i],a[e]]=[a[e],a[i]]; hi[e]='s'; i=e; sw++; } else break; }
+    hi[i]='n'; return [true,`yukarı süzme: ${sw} takas, son konum a[${i}]`]; },
+  deq(){ const a=st.a; if(!a.length) return [false,'IndexError: yığın boş']; const top=a[0], last=a.pop(); hi={}; let sw=0;
+    if(a.length){ a[0]=last; let i=0; const n=a.length; for(;;){ const l=2*i+1,r=2*i+2; let k=i; if(l<n&&lt(a[l],a[k]))k=l; if(r<n&&lt(a[r],a[k]))k=r; if(k===i)break; [a[i],a[k]]=[a[k],a[i]]; hi[i]='s'; hi[k]='s'; i=k; sw++; } }
+    return [true,`(${top[0]}, ${top[2]}) çıktı, aşağı süzme: ${sw} takas`,top]; },
+  peek(){ return !st.a.length?[false,'IndexError: yığın boş']:[true,`en küçük: (${st.a[0][0]}, ${st.a[0][2]})`]; },
+  len(){ return st.a.length; }
+ }
+};
+const lt=(u,v)=>u[0]<v[0]||(u[0]===v[0]&&u[1]<v[1]);
+const NAME={lin:'q',cir:'q',pq:'pq'};
+function doEnq(x,p){ save(); const r=ops[mode].enq(x,p); if(!r[0]){ hist.pop(); say(r[1],true); addLog(mode==='pq'?`pq.push(${p}, ${x})`:`q.enqueue(${x})`, r[1]); draw(); return false; }
+  say(r[1]); addLog(mode==='pq'?`pq.push(${p}, ${x})`:`q.enqueue(${x})`, r[1]); draw(); return true; }
+$('bEnq').onclick=()=>{ const x=valNum(); if(x===null){ say('Önce bir tamsayı değer girin.',true); return; } const p=parseInt($('pri').value,10); if(mode==='pq'&&isNaN(p)){ say('Öncelik bir tamsayı olmalı.',true); return; } if(doEnq(x,p)) nextVal(); };
+$('bDeq').onclick=()=>{ save(); const r=ops[mode].deq(); if(!r[0]) hist.pop(); say(r[1],!r[0]); addLog(mode==='pq'?'pq.pop()':'q.dequeue()', r[1]); draw(); };
+$('bPeek').onclick=()=>{ const r=ops[mode].peek(); say(r[1],!r[0]); addLog(mode==='pq'?'pq.yigin[0]':'q.peek()', r[1]); };
+$('bRnd').onclick=()=>{ for(let k=0;k<3;k++){ const x=10+Math.floor(Math.random()*90); const p=1+Math.floor(Math.random()*9); if(!doEnq(x,p)) break; } };
+$('bUndo').onclick=()=>{ const h=hist.pop(); if(!h){ say('Geri alınacak işlem yok.'); return; } st=h.st; logs=logs.slice(0,h.logs); hi={}; renderLog(); say('Son işlem geri alındı.'); draw(); };
+$('bReset').onclick=()=>{ setMode(mode,true); };
+
+function setMode(m,blank){
+  mode=m; st=fresh(m); hist=[]; logs=[]; hi={};
+  document.querySelectorAll('[data-m]').forEach(b=>{b.classList.toggle('on',b.dataset.m===m); b.setAttribute('aria-selected',b.dataset.m===m);});
+  $('desc').innerHTML=DESC[m]; $('prwrap').style.display=m==='pq'?'block':'none';
+  $('bEnq').textContent=m==='pq'?'push':'enqueue'; $('bDeq').textContent=m==='pq'?'pop':'dequeue';
+  renderLog(); say(m==='pq'?'pq = OncelikliKuyruk()':(m==='lin'?'q = DogrusalKuyruk(8)':'q = DaireselKuyruk(8)'));
+  if(!blank) demo(m);
+  draw();
+}
+function demo(m){
+  if(m==='lin'){ [10,20,30,40,50,60].forEach(x=>doEnq(x)); $('bDeq').onclick(); $('bDeq').onclick(); }
+  if(m==='cir'){ [10,20,30,40,50,60,70].forEach(x=>doEnq(x)); for(let i=0;i<3;i++)$('bDeq').onclick(); [80,90].forEach(x=>doEnq(x)); }
+  if(m==='pq'){ [[5,'A'],[3,'B'],[8,'C'],[1,'D'],[4,'E'],[7,'F']].forEach(([p,x])=>doEnq(x,p)); }
+  $('val').value=m==='pq'?'' :100; if(m==='pq'){ $('val').value=42; }
+}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+/* pq values may be letters in the demo; allow display of any */
+
+/* ---- drawing ---- */
+const sv=$('sv'), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function cellRow(W,y,cw,ch,x0,vals,opt){
+  let s='';
+  for(let i=0;i<vals.length;i++){
+    const x=x0+i*cw, v=vals[i], dead=opt.dead&&opt.dead(i), h=hi[i];
+    const fill=h==='n'?'var(--hi)':h==='s'?'var(--hi)':dead?'url(#hatch)':'var(--cell)';
+    s+=`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${fill}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    if(v!==null&&v!==undefined) s+=`<text x="${x+cw/2}" y="${y+ch/2+7}" text-anchor="middle" font-size="${Math.min(22,cw*.38)}" font-family="JetBrains Mono, ui-monospace, monospace" fill="var(--ink)" style="stroke:none">${esc(v)}</text>`;
+    s+=`<text x="${x+cw/2}" y="${y+ch+20}" text-anchor="middle" font-size="13" fill="var(--dim)" font-family="JetBrains Mono, ui-monospace, monospace">${i}</text>`;
+  }
+  return s;
+}
+function ptr(x,y,lab,col,up){ const d=up?-1:1; return `<path d="M${x} ${y} l-7 ${-12*d} h14 z" fill="${col}"/><text x="${x}" y="${y-d*20+(up?0:10)}" text-anchor="middle" font-size="14" font-weight="600" fill="${col}">${lab}</text>`; }
+const defs=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--dead)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--dim)" stroke-width="1.2" opacity=".5"/></pattern></defs>`;
+function draw(){
+  const W=sv.clientWidth, H=sv.clientHeight; if(!W) return;
+  let s=defs;
+  if(mode==='lin'){
+    const cw=Math.min(84,(W-40)/CAP), ch=Math.min(70,cw*.9), x0=(W-cw*CAP)/2, y=H/2-ch/2;
+    s+=cellRow(W,y,cw,ch,x0,st.a,{dead:i=>i<st.front});
+    if(st.front>0) s+=`<text x="${x0}" y="${y-58}" font-size="14" fill="var(--dim)">Taralı hücreler: kullanılmış, bir daha yazılamaz</text>`;
+    if(st.front<=st.rear){ s+=ptr(x0+st.front*cw+cw/2,y-6,'front = '+st.front,'var(--fr)',true); s+=ptr(x0+st.rear*cw+cw/2,y+ch+32,'rear = '+st.rear,'var(--re)',false); }
+    else s+=`<text x="${W/2}" y="${y+ch+64}" text-anchor="middle" font-size="15" fill="var(--dim)">Boş: front = ${st.front}, rear = ${st.rear}</text>`;
+  } else if(mode==='cir'){
+    const narrow=W<560, R=narrow?Math.min(W*.32,H*.36-14):Math.min(H*.36,150), cx=narrow?W/2:W*.34, cy=narrow?R+34:H/2, r0=R*.55;
+    for(let i=0;i<CAP;i++){
+      const a0=(i/CAP)*2*Math.PI-Math.PI/2-Math.PI/CAP, a1=a0+2*Math.PI/CAP;
+      const P=(r,a)=>`${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}`;
+      const filled=st.a[i]!==null, h=hi[i];
+      s+=`<path d="M${P(r0,a0)} L${P(R,a0)} A${R} ${R} 0 0 1 ${P(R,a1)} L${P(r0,a1)} A${r0} ${r0} 0 0 0 ${P(r0,a0)} z" fill="${h?'var(--hi)':filled?'var(--cell)':'var(--dead)'}" stroke="var(--ink)" stroke-width="1.5"/>`;
+      const am=(a0+a1)/2;
+      if(filled) s+=`<text x="${cx+(r0+R)/2*Math.cos(am)}" y="${cy+(r0+R)/2*Math.sin(am)+7}" text-anchor="middle" font-size="${Math.max(14,R*.13)}" font-family="JetBrains Mono, ui-monospace, monospace" fill="var(--ink)" style="stroke:none">${esc(st.a[i])}</text>`;
+      s+=`<text x="${cx+(R+16)*Math.cos(am)}" y="${cy+(R+16)*Math.sin(am)+5}" text-anchor="middle" font-size="13" fill="var(--dim)" font-family="JetBrains Mono, ui-monospace, monospace">${i}</text>`;
+    }
+    const mark=(i,col,lab,rr)=>{ const am=(i/CAP)*2*Math.PI-Math.PI/2; return `<line x1="${cx}" y1="${cy}" x2="${cx+rr*Math.cos(am)}" y2="${cy+rr*Math.sin(am)}" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cx="${cx+rr*Math.cos(am)}" cy="${cy+rr*Math.sin(am)}" r="4" fill="${col}"/>`; };
+    if(st.size){ const rear=(st.front+st.size-1)%CAP; s+=mark(st.front,'var(--fr)','',r0-6); s+=mark(rear,'var(--re)','',r0-18); }
+    s+=`<circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)"/>`;
+    const tx=narrow?16:W*.66, ty=narrow?cy+R+52:H/2-50, rear=st.size?(st.front+st.size-1)%CAP:'—';
+    const lines=[[`front = ${st.front}`,'var(--fr)'],[`rear = ${rear}`,'var(--re)'],[`boyut = ${st.size} / 8`,'var(--ink)']];
+    if(narrow) s+=lines.map((l,k)=>`<text x="${W/2}" y="${ty+k*22}" text-anchor="middle" font-size="15" font-weight="600" font-family="JetBrains Mono, ui-monospace, monospace" fill="${l[1]}">${l[0]}</text>`).join('');
+    else s+=lines.map((l,k)=>`<text x="${tx}" y="${ty+k*30}" font-size="17" font-weight="600" font-family="JetBrains Mono, ui-monospace, monospace" fill="${l[1]}">${l[0]}</text>`).join('')+`<text x="${tx}" y="${ty+100}" font-size="14" fill="var(--dim)">Mavi kol front, kırmızı kol rear.</text><text x="${tx}" y="${ty+122}" font-size="14" fill="var(--dim)">Gri dilimler boş hücre.</text>`;
+  } else {
+    const a=st.a, n=a.length, levels=4, top=34, rowH=Math.min(62,(H-140)/levels);
+    const pos=i=>{ const d=Math.floor(Math.log2(i+1)), k=i-(2**d-1), slots=2**d; return [W*(k+.5)/slots, top+d*rowH+18]; };
+    for(let i=1;i<n;i++){ const [x1,y1]=pos(i), [x2,y2]=pos((i-1)>>1); s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--line)" stroke-width="2"/>`; }
+    const nr=Math.min(22,W/34);
+    for(let i=0;i<n;i++){ const [x,y]=pos(i); s+=`<circle cx="${x}" cy="${y}" r="${nr}" fill="${hi[i]?'var(--hi)':'var(--cell)'}" stroke="${i===0?'var(--fr)':'var(--ink)'}" stroke-width="${i===0?3:1.5}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${nr*.68}" font-weight="700" font-family="JetBrains Mono, ui-monospace, monospace" fill="var(--ink)" style="stroke:none">${a[i][0]}</text>${W>=480?`<text x="${x}" y="${y+nr+15}" text-anchor="middle" font-size="12" fill="var(--dim)">${esc(a[i][2])}</text>`:''}`; }
+    if(!n) s+=`<text x="${W/2}" y="${H/3}" text-anchor="middle" font-size="15" fill="var(--dim)">Yığın boş</text>`;
+    const cw=Math.min(52,(W-24)/HCAP), x0=(W-cw*HCAP)/2, y=top+levels*rowH+18;
+    s+=`<text x="${x0}" y="${y-10}" font-size="13" fill="var(--dim)">Dizi gösterimi: çocuklar 2i+1, 2i+2 · ebeveyn (i−1)//2</text>`;
+    s+=cellRow(W,y,cw,Math.min(40,cw),x0,Array.from({length:HCAP},(_,i)=>i<n?a[i][0]:null),{dead:i=>i>=n});
+  }
+  sv.innerHTML=s;
+  facts();
+}
+function facts(){
+  const n=ops[mode].len(); let f=[];
+  if(mode==='lin') f=[['len(q)',n],['front',st.front],['rear',st.rear],['Kullanılamaz hücre',st.front]];
+  if(mode==='cir') f=[['len(q)',n],['front',st.front],['rear',n?(st.front+n-1)%CAP:'—'],['Boş hücre',CAP-n]];
+  if(mode==='pq') f=[['len(pq)',n],['Yükseklik ⌊log₂ n⌋',n?Math.floor(Math.log2(n)):'—'],['En fazla takas',n?Math.floor(Math.log2(n)):0],['Kök (en küçük)',n?st.a[0][0]:'—']];
+  $('facts').innerHTML=f.map(([a,b])=>`<div class="fact"><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+}
+const ro=new ResizeObserver(draw); ro.observe($('fig'));
+
+/* ---- benchmark charts ---- */
+const COL=['var(--re)','var(--fr)','var(--gr)'];
+function chart(id,leg,data){
+  const s=$(id), names=Object.keys(data);
+  $(leg).innerHTML=names.map((k,i)=>`<span><i style="background:${COL[i]}"></i>${esc(k)}</span>`).join('');
+  const dr=()=>{ const W=s.clientWidth,H=s.clientHeight; if(!W) return; const L=58,R=W<520?14:70,T=12,B=42;
+    const xs=M.n, xmax=xs[xs.length-1], ymax=Math.max(...names.flatMap(k=>data[k]));
+    const raw=ymax/4, mag=10**Math.floor(Math.log10(raw)), step=[1,2,2.5,5,10].map(m=>m*mag).find(v=>v>=raw), nt=Math.ceil(ymax/step), ytop=step*nt;
+    const X=v=>L+(W-L-R)*v/xmax, Y=v=>H-B-(H-T-B)*v/ytop;
+    let g='', used=[];
+    for(let k=0;k<=nt;k++){ const v=step*k; g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--dim)">${v>=1000?(v/1000)+' s':v+' ms'}</text>`; }
+    xs.forEach((v,i)=>{ if(W<520&&i%2) return; g+=`<text x="${X(v)}" y="${H-B+18}" text-anchor="middle" font-size="12" fill="var(--dim)">${v/1000}k</text>`; });
+    g+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--dim)">n (eleman sayısı)</text>`;
+    names.forEach((k,i)=>{ const pts=xs.map((v,j)=>`${X(v)},${Y(data[k][j])}`).join(' ');
+      g+=`<polyline points="${pts}" fill="none" stroke="${COL[i]}" stroke-width="3" stroke-linejoin="round"/>`;
+      xs.forEach((v,j)=>g+=`<circle cx="${X(v)}" cy="${Y(data[k][j])}" r="3.5" fill="${COL[i]}"/>`);
+      const last=data[k][xs.length-1]; if(W>=520&&used.every(u=>Math.abs(u-Y(last))>14)){ used.push(Y(last)); g+=`<text x="${X(xmax)+8}" y="${Y(last)+4}" font-size="12" fill="${COL[i]}">${last>=1000?(last/1000).toFixed(2)+' s':last.toFixed(1)+' ms'}</text>`; } });
+    s.innerHTML=g; };
+  new ResizeObserver(dr).observe(s.parentElement);
+}
+chart('c1','l1',M.fifo); chart('c2','l2',M.pq);
+const all={...M.fifo,...M.pq};
+$('mh').innerHTML='<tr><th>Yapı</th>'+M.n.map(v=>`<th class="n">n = ${v.toLocaleString('tr-TR')}</th>`).join('')+'<th class="n">Son ikiye katlamada artış</th></tr>';
+$('mb').innerHTML=Object.entries(all).map(([k,v])=>{ const r=v[v.length-1]/v[v.length-2]; return `<tr><td>${esc(k)}</td>${v.map(x=>`<td class="n">${x.toLocaleString('tr-TR',{maximumFractionDigits:1})} ms</td>`).join('')}<td class="n ${r>3?'bad':'good'}">× ${r.toFixed(2)}</td></tr>`; }).join('');
+
+/* ---- code ---- */
+const FILES=[['f1','dogrusal_kuyruk.py'],['f2','dairesel_kuyruk.py'],['f3','oncelikli_kuyruk.py']];
+function hl(src){
+  const e=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return src.split('\n').map(line=>{ let c=line, cm=''; const i=line.indexOf('#'); if(i>=0&&((line.slice(0,i).match(/"/g)||[]).length%2===0)&&((line.slice(0,i).match(/'/g)||[]).length%2===0)){ c=line.slice(0,i); cm=line.slice(i); }
+    const h=e(c).replace(/("""[^"]*"""|"[^"]*"|'[^']*')|\b(def|class|return|if|elif|else|while|for|in|import|from|raise|try|except|as|and|or|not|True|False|None|break|self|lambda)\b|(?<![\w.])(\d+)(?![\w])/g,(m,s1,k,n)=>s1?`<span class="s">${s1}</span>`:k?`<span class="kw">${k}</span>`:`<span class="nu">${n}</span>`);
+    return h+(cm?`<span class="cm">${e(cm)}</span>`:''); }).join('\n');
+}
+let cf=0;
+$('ctabs').innerHTML=FILES.map((f,i)=>`<button data-c="${i}">${f[1]}</button>`).join('');
+function showCode(i){ cf=i; $('cname').textContent=FILES[i][1]; $('ccode').innerHTML=hl($(FILES[i][0]).textContent.trim()); document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',+b.dataset.c===i)); }
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>showCode(+b.dataset.c));
+$('ccopy').onclick=async e=>{ try{ await navigator.clipboard.writeText($(FILES[cf][0]).textContent.trim()); e.target.textContent='Kopyalandı'; }catch(err){ e.target.textContent='Kopyalanamadı: metni seçin'; } setTimeout(()=>e.target.textContent='Kopyala',1600); };
+
+/* ---- quiz ---- */
+const Q=[
+ ['Kapasitesi 8 olan dairesel kuyrukta front = 6 ve boyut = 3. Yeni eleman hangi indise yazılır?',['1','9','0'],0,'(6 + 3) % 8 = 9 % 8 = 1.'],
+ ['Kapasitesi 5 olan doğrusal kuyruğa 5 eleman eklenip 2 eleman çıkarıldı. Yeni bir enqueue ne olur?',['Başarılı, a[0]\'a yazılır','OverflowError (yalancı taşma)','Başarılı, a[5]\'e yazılır'],1,'rear = 4 = kapasite − 1. Önde 2 boş hücre olsa da doğrusal kuyruk onları kullanamaz.'],
+ ['Python\'da list.pop(0) neden O(n)\'dir?',['Listeyi baştan sona arar','Kalan tüm elemanları bir sola kaydırır','Listeyi yeniden sıralar'],1,'Liste bitişik bellekte tutulur. Baştaki eleman silinince geriye kalan n − 1 eleman bir sola taşınır.'],
+ ['n = 80 000\'den 160 000\'e çıkınca list.pop(0) ile kuyruğun toplam süresi yaklaşık kaç katına çıktı?',['2','4','8'],1,'İşlem başına O(n), n işlem için O(n²): n iki katına çıkınca süre 2² = 4 kat. Ölçüm: 466 ms → 1 863 ms (× 4,00).'],
+ ['15 elemanlı bir min-heap\'te pop işlemi en fazla kaç takas yapar?',['3','7','15'],0,'Yükseklik ⌊log₂ 15⌋ = 3. Aşağı süzme her seviyede en fazla bir takas yapar.'],
+ ['Dizi olarak tutulan bir yığında 5. indisteki düğümün ebeveyni hangi indistedir?',['1','2','3'],1,'(5 − 1) // 2 = 2.'],
+ ['heapq ile eşit öncelikli hastaların geliş sırasını korumak için ne eklenir?',['Rastgele sayı','Artan bir sayaç: (öncelik, sayaç, eleman)','Hiçbir şey; heapq zaten kararlıdır'],1,'heapq kararlı değildir. Artan sayaç eşitlikte önce geleni öne alır ve elemanların karşılaştırılmasını da engeller.']
+];
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q[0])}</b><div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.q, j=+b.dataset.o, ok=j===Q[i][2];
+  b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no')); b.classList.add(ok?'ok':'no');
+  $('fb'+i).textContent=ok?'Doğru. '+Q[i][3]:'Tekrar düşünün.'; });
+
+setMode('cir'); showCode(0);
+window.__test={ops,setMode,get st(){return st}};
+}
+</script>
+</body>
+</html>
