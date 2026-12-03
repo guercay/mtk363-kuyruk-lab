@@ -2,7 +2,9 @@
 
 MTK363 Bilgisayar Algoritmalarına Giriş dersi için etkileşimli ders aracı.
 
-**Canlı sayfa:** https://guercay.github.io/mtk363-kuyruk-lab/
+**Canlı sayfalar:**
+- Kuyruk laboratuvarı: https://guercay.github.io/mtk363-kuyruk-lab/
+- Deque, öncelikli kuyruk ve sonek gösterimi: https://guercay.github.io/mtk363-kuyruk-lab/deque.html
 
 ## İçerik
 
@@ -19,6 +21,10 @@ MTK363 Bilgisayar Algoritmalarına Giriş dersi için etkileşimli ders aracı.
 | `dairesel_kuyruk.py` | `DaireselKuyruk` |
 | `oncelikli_kuyruk.py` | `SiraliListePQ`, `MinHeap` (elle), `OncelikliKuyruk` (`heapq`, kararlı) |
 | `test_ve_olcum.py` | Rastgele doğruluk testleri ve süre ölçümleri |
+| `deque/Deque.py` | Dairesel dizi üzerinde çift uçlu kuyruk (`insertLeft`, `insertRight`, `removeLeft`, `removeRight`) |
+| `deque/PriorityQueue.py` | Sıralı dizi ile öncelikli kuyruk (ön dizinin sonunda, eşit öncelikte FIFO) |
+| `deque/Postfix.py` | İçek → sonek çevirisi ve sonek değerlendirme (yığın ile) |
+| `deque/test_all.py` | Rastgele doğruluk testleri |
 
 Çalıştırma: `python3 dairesel_kuyruk.py` gibi; testler ve ölçümler için `python3 test_ve_olcum.py` (Python 3.10+).
 

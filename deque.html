@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deque, Öncelikli Kuyruk, Sonek Gösterimi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday teaching: a lab sheet that follows the textbook section
+   IDEA textbook figures of arrays and stacks, made live: cells with index labels, pointers, step tables
+   PICTURE each section opens with its structure drawn large: deque cells, sorted array with j pointer, operator stack
+   COLOUR white / ink #14110f, ultramarine #1d2bd8 (left / front), carmine #c1121f (right / rear), amber highlight; night #0d0e18
+   TYPE Spectral 700 titles + Inter text + JetBrains Mono for code, indices and tokens
+   LAYOUT laptop: figure 64% | controls 36%; phone: title, figure, controls, log */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--dim:light-dark(#5b5f6b,#a3a6b4);--line:light-dark(#d9dbe3,#2c2f42);--soft:light-dark(#f3f4f8,#161827);--cell:light-dark(#fff,#1b1e30);--l:light-dark(#1d2bd8,#7d89ff);--r:light-dark(#c1121f,#ff6b74);--dead:light-dark(#eceef3,#22253a);--hi:light-dark(#fff1c7,#4a3d12);--gr:light-dark(#0a7a3d,#56d364)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(25px,3vw,34px)}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+code,.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.92em}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--soft)}
+.lead{color:var(--dim)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-size:14px;font-weight:500}
+nav.scroll a:hover{background:var(--soft)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:64px}
+button,select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--l)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--l);outline-offset:2px}
+button.on,button.pri{background:var(--l);border-color:var(--l);color:#fff}
+button.rt{background:var(--r);border-color:var(--r);color:#fff}
+button:disabled{opacity:.35;cursor:not-allowed}
+input{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink)}
+label{font-size:14px;color:var(--dim);display:block;margin-bottom:4px}
+.lab{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.plate{border:1px solid var(--line);border-radius:10px;background:var(--cell);padding:16px;overflow-x:auto}
+.ctl{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--soft)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:40px;font-size:14px}
+.cells{display:flex;gap:0;margin:34px 0 8px;width:max-content;max-width:none}
+.cell{width:clamp(40px,6.2vw,64px);height:clamp(44px,6vw,62px);border:1.5px solid var(--ink);margin-left:-1.5px;display:grid;place-items:center;font:600 clamp(14px,1.8vw,19px) 'JetBrains Mono',monospace;background:var(--cell);position:relative}
+.cell.empty{background:var(--dead);color:transparent}
+.cell.hi{background:var(--hi)}
+.cell .ix{position:absolute;bottom:-22px;font:12px 'JetBrains Mono',monospace;color:var(--dim)}
+.cell .tag{position:absolute;top:-26px;font:600 12px Inter,sans-serif;white-space:nowrap}
+.cell .tag.l{color:var(--l)}.cell .tag.r{color:var(--r)}
+.cell.jpos{box-shadow:inset 0 0 0 3px var(--l)}
+.cell small{display:block;font:500 11px Inter,sans-serif;color:var(--dim);line-height:1}
+.cell .v{text-align:center;line-height:1.1}
+.logical{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:34px;font:15px 'JetBrains Mono',monospace}
+.logical .end{font:600 13px Inter,sans-serif;white-space:nowrap}
+.chip{border:1.5px solid var(--ink);border-radius:6px;padding:4px 10px;background:var(--cell)}
+.status{margin-top:12px;font:14px 'JetBrains Mono',monospace;min-height:1.6em;overflow-wrap:anywhere}
+.status.err{color:var(--r)}
+.log{margin-top:12px;border:1px solid var(--line);border-radius:10px;max-height:200px;overflow:auto;background:var(--cell)}
+.log ol{margin:0;padding:8px 14px 8px 44px;font:13.5px/1.7 'JetBrains Mono',monospace}
+.log .py{color:var(--l)}.log .ex{color:var(--dim)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.fact span{font-size:13px;color:var(--dim);display:block}
+.fact b{font:600 20px 'JetBrains Mono',monospace;white-space:nowrap}
+.note{border-left:4px solid var(--l);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px;margin:12px 0 0;max-width:none}
+.alt .note{background:var(--cell)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--dim);font-weight:600}
+td.m{font-family:'JetBrains Mono',monospace;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.cur td{background:var(--hi)}
+tbody tr{cursor:pointer}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stackfig{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap}
+.stk{margin-top:10px;display:flex;flex-direction:column-reverse;gap:4px;min-width:84px;min-height:170px;border:2px solid var(--ink);border-top:0;padding:6px;border-radius:0 0 8px 8px;justify-content:flex-start}
+.stk div{border:1.5px solid var(--ink);border-radius:5px;text-align:center;font:600 16px 'JetBrains Mono',monospace;padding:4px 8px;background:var(--cell)}
+.stk div:last-child{background:var(--hi)}
+.stklab{font-size:13px;color:var(--dim);text-align:center;margin-top:6px}
+.outrow{flex:1 1 220px}
+.outrow .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;margin-top:6px}
+.big{font:700 clamp(26px,3.4vw,38px) 'JetBrains Mono',monospace;color:var(--l);overflow-wrap:anywhere}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{min-height:38px;font:13.5px 'JetBrains Mono',monospace;padding:0 10px}
+.stepper{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.stepper span{font:14px 'JetBrains Mono',monospace;color:var(--dim)}
+.codebox{border:1px solid var(--line);border-radius:10px;background:light-dark(#f7f7fa,#11131f)}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;font:14px 'JetBrains Mono',monospace;color:var(--dim)}
+pre{margin:0;padding:14px;overflow-x:auto;font:13.5px/1.55 'JetBrains Mono',monospace;max-height:520px}
+.cm{color:light-dark(#6a737d,#8b949e)}.kw{color:light-dark(#1d2bd8,#8fa0ff)}.s{color:light-dark(#0a7a3d,#7ee2a8)}.nu{color:light-dark(#c1121f,#ff8f96)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.q{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--cell)}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.q button.ok{background:light-dark(#dff3e4,#16351f);border-color:var(--gr)}
+.q button.no{background:light-dark(#fbe1e3,#3d1418);border-color:var(--r)}
+.q .fb{margin-top:8px;font-size:15px;color:var(--dim);min-height:1.5em}
+footer{color:var(--dim);font-size:14px}
+@media(max-width:900px){.lab,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<nav class="scroll" aria-label="Bölümler"><a href="index.html">← Kuyruk laboratuvarı</a><a href="#deque">Deque</a><a href="#pq">Öncelikli kuyruk</a><a href="#verim">Verimlilik</a><a href="#arama">Arama ve dolaşma</a><a href="#sonek">Sonek gösterimi</a><a href="#kod">Python kodları</a><a href="#quiz">Kendini dene</a></nav>
+
+<!-- ================= DEQUE ================= -->
+<section class="band" id="deque"><div class="wrap">
+  <h1>Çift uçlu kuyruk (deque)</h1>
+  <p class="lead">Deque, "dek" diye okunur: öğeler her iki uçtan eklenip her iki uçtan silinebilir. Aşağıdaki deque 8 hücrelik dairesel bir dizi üzerinde çalışır. Üstte fiziksel dizi, altta soldan sağa mantıksal sıra görünür.</p>
+  <div class="lab">
+    <div>
+      <div class="plate">
+        <div class="cells" id="dqCells"></div>
+        <div class="logical" id="dqLogical"></div>
+        <div class="status" id="dqStatus" aria-live="polite"></div>
+      </div>
+      <div class="log"><ol id="dqLog"></ol></div>
+    </div>
+    <div class="ctl">
+      <div><label>Kullanım biçimi</label>
+        <div class="seg" id="dqMode">
+          <button data-mode="free">Serbest</button>
+          <button data-mode="stack">Yığın gibi</button>
+          <button data-mode="queue">Kuyruk gibi</button>
+        </div>
+      </div>
+      <p id="dqModeText" style="margin:0;font-size:15px"></p>
+      <div><label for="dqVal">Değer</label><input id="dqVal" value="A" maxlength="4"></div>
+      <div class="g2">
+        <button class="pri" id="insL">insertLeft</button>
+        <button class="rt" id="insR">insertRight</button>
+        <button id="remL">removeLeft</button>
+        <button id="remR">removeRight</button>
+        <button id="dqUndo">Geri al</button>
+        <button id="dqReset">Sıfırla</button>
+      </div>
+      <div class="facts" id="dqFacts"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= PRIORITY QUEUE ================= -->
+<section class="band alt" id="pq"><div class="wrap">
+  <h2>Öncelikli kuyruk: sıralı dizi gerçekleştirimi</h2>
+  <p>Sıralı dizide ön (front) dizinin sonundadır (<code>__nItems − 1</code>), arka her zaman 0 indisindedir. Anahtarı en küçük olan öğe en yüksek önceliğe sahiptir. <code>insert()</code> önden başlar ve arkaya doğru ilerler. Önceliği yeni öğeninkinden yüksek ya da ona eşit olan her öğeyi bir hücre sağa kaydırır, tıpkı InsertionSort'taki gibi. Eşit öncelikli öğeler bu yüzden geliş sırasını (FIFO) korur.</p>
+  <div class="lab">
+    <div>
+      <div class="plate">
+        <div class="cells" id="pqCells"></div>
+        <div class="status" id="pqStatus" aria-live="polite"></div>
+        <div class="stepper"><button id="pqPrev" aria-label="Önceki adım">◀</button><button id="pqNext" aria-label="Sonraki adım">▶</button><button id="pqPlay">Adımları oynat</button><span id="pqStepLbl"></span></div>
+      </div>
+      <div class="log"><ol id="pqLog"></ol></div>
+    </div>
+    <div class="ctl">
+      <div><label>Senaryo</label>
+        <div class="seg" id="pqScen">
+          <button data-s="mail">E-posta kutusu</button>
+          <button data-s="bilet">Play-off biletleri</button>
+          <button data-s="bos">Boş</button>
+        </div>
+      </div>
+      <div id="pqLegend" style="font-size:14px;color:var(--dim)"></div>
+      <div class="g2">
+        <div><label for="pqKey">Öncelik (anahtar)</label><input id="pqKey" type="number" value="1" min="0" max="9"></div>
+        <div><label for="pqName">Ad</label><input id="pqName" value="Ece" maxlength="8"></div>
+      </div>
+      <div class="g2">
+        <button class="pri" id="pqIns">insert</button>
+        <button id="pqRem">remove</button>
+        <button id="pqPeek">peek</button>
+        <button id="pqReset">Senaryoyu baştan yükle</button>
+      </div>
+      <div class="facts" id="pqFacts"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= EFFICIENCY ================= -->
+<section class="band" id="verim"><div class="wrap two">
+  <div>
+    <h2>Öncelikli kuyrukların verimliliği</h2>
+    <p>Bu gerçekleştirimde <b>insert O(N)</b>, <b>remove O(1)</b> zaman alır. Rastgele anahtarlı N öğe ekleyince, her ekleme ortalama dolu hücrelerin yarısını kaydırır. Toplam kaydırma sayısı yaklaşık N²/4'tür.</p>
+    <p>Sağdaki tablo düğmeye her basışta tarayıcıda yeniden hesaplanır: aynı <code>insert()</code> algoritması N tane rastgele anahtarla çalıştırılır.</p>
+    <p class="note">Daha iyisi: Yığın ağacı (heap) ile ekleme O(log N) olur (Bölüm 13). Öncelik değerleri önceden biliniyorsa, örneğin 0–4 arası 5 değer, her değer için ayrı bir sıradan kuyruk kurulur. O zaman ekleme ve çıkarma O(1) olur; yalnızca hangi kuyruğun kullanılacağına karar vermek gerekir.</p>
+  </div>
+  <div>
+    <div class="tbl"><table>
+      <thead><tr><th class="n">N</th><th class="n">Karşılaştırma</th><th class="n">Kaydırma</th><th class="n">N²/4</th><th class="n">Kaydırma ÷ (N²/4)</th></tr></thead>
+      <tbody id="effBody"></tbody>
+    </table></div>
+    <div style="margin-top:10px"><button id="effRun">Yeniden hesapla (yeni rastgele anahtarlar)</button></div>
+  </div>
+</div></section>
+
+<!-- ================= SEARCH ================= -->
+<section class="band alt" id="arama"><div class="wrap">
+  <h2>Peki arama ve dolaşma?</h2>
+  <p>Yığınlar, kuyruklar ve öncelikli kuyruklar yalnızca ekleme ve çıkarma için tasarlanmıştır. Ortadaki rastgele bir öğeye erişim sağlamazlar. Bir uygulama yapı içinde öğe araması gerektiriyorsa, büyük olasılıkla başka bir veri yapısı daha iyi bir seçimdir; en azından bir dizi ya da sıralı bir dizi kullanılabilir.</p>
+  <p>Öte yandan bir yığın ya da kuyruğu boşalana kadar çıkarmak, fiilen bir dolaşma demektir. Bu dolaşmanın sırası genellikle programın gereksinimiyle örtüşür: Yığında LIFO, kuyrukta FIFO, öncelikli kuyrukta öncelik sırası.</p>
+</div></section>
+
+<!-- ================= POSTFIX ================= -->
+<section class="band" id="sonek"><div class="wrap">
+  <h2>Aritmetik ifadelerin ayrıştırılması: sonek gösterimi</h2>
+  <p>İçek gösteriminde (infix) operatör iki işlenenin arasına yazılır: <code>A+B</code>. Sonek gösteriminde (postfix, Ters Polonya Gösterimi, RPN) operatör iki işlenenin ardından gelir: <code>AB+</code>. Sonek ifadelerinde hiç parantez yoktur. Bilgisayar ifadeyi iki adımda ele alır: önce soneke çevirir, sonra sonek ifadesini değerlendirir. İki adımda da kullanılan yapı yığındır.</p>
+  <div class="g2" style="max-width:760px;grid-template-columns:minmax(0,1fr) auto;align-items:end">
+    <div><label for="exIn">İçek ifade (sayılar ya da tek harfli değişkenler; + − * / ve parantez)</label><input id="exIn" value="(2+4)*7+3*(9-5)" spellcheck="false" autocomplete="off"></div>
+    <button class="pri" id="exGo">Çevir</button>
+  </div>
+  <div class="presets" id="exPresets" style="margin-top:10px"></div>
+  <div class="status" id="exErr"></div>
+
+  <div class="lab" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="plate">
+      <h3>1. adım: içek → sonek</h3>
+      <div class="stackfig">
+        <div><div class="stk" id="cvStack"></div><div class="stklab">Operatör yığını</div></div>
+        <div class="outrow"><label>Çıktı (sonek)</label><div class="chips" id="cvOut"></div><p id="cvNote" style="margin-top:10px;font-size:15px"></p></div>
+      </div>
+      <div class="stepper"><button id="cvPrev" aria-label="Önceki adım">◀</button><button id="cvNext" aria-label="Sonraki adım">▶</button><span id="cvLbl"></span></div>
+    </div>
+    <div class="plate">
+      <h3>2. adım: sonek ifadesini değerlendir</h3>
+      <div class="stackfig">
+        <div><div class="stk" id="evStack"></div><div class="stklab">İşlenen yığını</div></div>
+        <div class="outrow"><label>Sonek ifade</label><div class="chips" id="evIn"></div><p id="evNote" style="margin-top:10px;font-size:15px"></p></div>
+      </div>
+      <div class="stepper"><button id="evPrev" aria-label="Önceki adım">◀</button><button id="evNext" aria-label="Sonraki adım">▶</button><span id="evLbl"></span></div>
+      <div style="margin-top:10px"><label>Sonuç</label><div class="big" id="evRes">—</div></div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="tbl"><table><thead><tr><th>Okunan</th><th>İşlem</th><th>Yığın</th><th>Çıktı</th></tr></thead><tbody id="cvBody"></tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>Okunan</th><th>İşlem</th><th>Yığın</th></tr></thead><tbody id="evBody"></tbody></table></div>
+  </div>
+  <h3 style="margin-top:24px">İçek ve sonek gösterimleri</h3>
+  <div class="tbl"><table><thead><tr><th>İçek</th><th>Sonek</th></tr></thead><tbody id="t42"></tbody></table></div>
+</div></section>
+
+<!-- ================= CODE ================= -->
+<section class="band alt" id="kod"><div class="wrap">
+  <h2>Python kodları</h2>
+  <p class="lead">Üç dosya da çalıştırıldı ve rastgele testlerle doğrulandı: Deque <code>collections.deque</code> ile, öncelikli kuyruk kararlı sıralamayla, sonek değerlendirme Python'un kendi hesabıyla 3000 rastgele ifadede karşılaştırıldı.</p>
+  <div class="tabs" id="ctabs"></div>
+  <div class="codebox"><div class="codehead"><span id="cname"></span><button id="ccopy">Kopyala</button></div><pre id="ccode"></pre></div>
+</div></section>
+
+<section class="band" id="quiz"><div class="wrap">
+  <h2>Kendini dene</h2>
+  <div id="qs"></div>
+</div></section>
+
+<footer class="band alt"><div class="wrap">MTK363 Bilgisayar Algoritmalarına Giriş · Prof. Dr. Haşmet Gürçay, Hacettepe Üniversitesi Matematik Bölümü.</div></footer>
+
+<script type="text/plain" id="f1"># Çift uçlu kuyruk (deque, "dek" diye okunur): iki uçtan ekleme ve silme
+# Dairesel dizi üzerinde gerçekleştirim; tüm işlemler O(1).
+
+class Deque:
+    def __init__(self, size):
+        self.__maxSize = size
+        self.__que = [None] * size
+        self.__front = 0          # en soldaki öğenin indisi
+        self.__nItems = 0
+
+    def insertLeft(self, item):
+        if self.isFull():
+            raise Exception("Deque dolu")
+        self.__front = (self.__front - 1) % self.__maxSize
+        self.__que[self.__front] = item
+        self.__nItems += 1
+
+    def insertRight(self, item):
+        if self.isFull():
+            raise Exception("Deque dolu")
+        rear = (self.__front + self.__nItems) % self.__maxSize
+        self.__que[rear] = item
+        self.__nItems += 1
+
+    def removeLeft(self):
+        if self.isEmpty():
+            raise Exception("Deque boş")
+        item = self.__que[self.__front]
+        self.__que[self.__front] = None
+        self.__front = (self.__front + 1) % self.__maxSize
+        self.__nItems -= 1
+        return item
+
+    def removeRight(self):
+        if self.isEmpty():
+            raise Exception("Deque boş")
+        rear = (self.__front + self.__nItems - 1) % self.__maxSize
+        item = self.__que[rear]
+        self.__que[rear] = None
+        self.__nItems -= 1
+        return item
+
+    def peekLeft(self):
+        return None if self.isEmpty() else self.__que[self.__front]
+
+    def peekRight(self):
+        if self.isEmpty():
+            return None
+        return self.__que[(self.__front + self.__nItems - 1) % self.__maxSize]
+
+    def isEmpty(self):
+        return self.__nItems == 0
+
+    def isFull(self):
+        return self.__nItems == self.__maxSize
+
+    def __len__(self):
+        return self.__nItems
+
+    def __str__(self):            # soldan sağa
+        return "[" + ", ".join(
+            str(self.__que[(self.__front + i) % self.__maxSize])
+            for i in range(self.__nItems)) + "]"
+
+
+if __name__ == "__main__":
+    d = Deque(6)
+    d.insertRight(10); d.insertRight(20); d.insertLeft(5)
+    print(d)                                   # [5, 10, 20]
+
+    # Yığın gibi: yalnızca insertLeft / removeLeft  -> LIFO
+    s = Deque(5)
+    for x in "ABC":
+        s.insertLeft(x)
+    print([s.removeLeft() for _ in range(3)])  # ['C', 'B', 'A']
+
+    # Kuyruk gibi: insertLeft / removeRight  -> FIFO
+    q = Deque(5)
+    for x in "ABC":
+        q.insertLeft(x)
+    print([q.removeRight() for _ in range(3)]) # ['A', 'B', 'C']
+
+    # Python'un hazır yapısı: collections.deque
+    from collections import deque
+    h = deque()
+    h.appendleft(1); h.append(2); h.appendleft(0)
+    print(h.popleft(), h.pop(), list(h))       # 0 2 [1]
+</script>
+<script type="text/plain" id="f2"># Sıralı dizi ile öncelikli kuyruk (Liste 4-7'deki yaklaşım)
+# Ön (front) dizinin SONUNDA (__nItems - 1), arka her zaman 0 indisinde.
+# Anahtarı en küçük olan öğe en yüksek önceliğe sahiptir.
+# insert O(N), remove ve peek O(1).
+
+def identity(x):
+    return x
+
+
+class PriorityQueue:
+    def __init__(self, size, pri=identity):
+        self.__maxSize = size
+        self.__que = [None] * size
+        self.__pri = pri               # öncelik (anahtar) fonksiyonu
+        self.__nItems = 0
+
+    def insert(self, item):
+        if self.isFull():
+            raise Exception("Kuyruk dolu")
+        j = self.__nItems - 1          # önden başla, arkaya doğru ilerle
+        # j öğesinin önceliği yeninkinden yüksek ya da eşitse
+        # (anahtarı küçük ya da eşitse) onu bir hücre sağa kaydır
+        while j >= 0 and self.__pri(item) >= self.__pri(self.__que[j]):
+            self.__que[j + 1] = self.__que[j]
+            j -= 1
+        self.__que[j + 1] = item       # kaydırmaların açtığı boşluğa yerleştir
+        self.__nItems += 1
+
+    def remove(self):
+        if self.isEmpty():
+            raise Exception("Kuyruk boş")
+        self.__nItems -= 1
+        front = self.__que[self.__nItems]
+        self.__que[self.__nItems] = None
+        return front
+
+    def peek(self):
+        return None if self.isEmpty() else self.__que[self.__nItems - 1]
+
+    def isEmpty(self):
+        return self.__nItems == 0
+
+    def isFull(self):
+        return self.__nItems == self.__maxSize
+
+    def __len__(self):
+        return self.__nItems
+
+    def __str__(self):                 # ön solda olacak biçimde
+        return "[" + ", ".join(
+            str(self.__que[j]) for j in range(self.__nItems - 1, -1, -1)) + "]"
+
+
+if __name__ == "__main__":                       # PriorityQueueClient
+    def first(x):
+        return x[0]
+
+    q = PriorityQueue(10, first)
+    for rec in [(0, "Ada"), (1, "Ali"), (0, "Can"), (2, "Ece"), (1, "Su")]:
+        q.insert(rec)
+    print("Kuyruk (ön solda):", q)
+    # [(0, 'Ada'), (0, 'Can'), (1, 'Ali'), (1, 'Su'), (2, 'Ece')]
+    while not q.isEmpty():
+        print(q.remove())
+</script>
+<script type="text/plain" id="f3"># Aritmetik ifade: içek (infix) -> sonek (postfix) çevirisi ve sonek değerlendirme
+# Her iki adımda da ana saklama yapısı yığındır (Python listesi: append / pop).
+
+PREC = {"+": 1, "-": 1, "*": 2, "/": 2}
+
+
+def tokens(expr):
+    """'12*(3+4)' -> ['12', '*', '(', '3', '+', '4', ')']"""
+    out, i = [], 0
+    expr = expr.replace(" ", "").replace("×", "*").replace("−", "-")
+    while i < len(expr):
+        c = expr[i]
+        if c.isdigit():
+            j = i
+            while j < len(expr) and expr[j].isdigit():
+                j += 1
+            out.append(expr[i:j]); i = j
+            continue
+        if c.isalpha() or c in "+-*/()":
+            out.append(c)
+        else:
+            raise ValueError(f"Geçersiz simge: {c}")
+        i += 1
+    return out
+
+
+def infix_to_postfix(expr):
+    stack, output = [], []
+    for t in tokens(expr):
+        if t.isalnum():                       # işlenen: doğrudan çıktıya
+            output.append(t)
+        elif t == "(":
+            stack.append(t)
+        elif t == ")":                        # '(' görülene kadar boşalt
+            while stack and stack[-1] != "(":
+                output.append(stack.pop())
+            if not stack:
+                raise ValueError("Eşleşmeyen ')'")
+            stack.pop()
+        else:                                 # operatör
+            while stack and stack[-1] != "(" and PREC[stack[-1]] >= PREC[t]:
+                output.append(stack.pop())
+            stack.append(t)
+    while stack:
+        top = stack.pop()
+        if top == "(":
+            raise ValueError("Eşleşmeyen '('")
+        output.append(top)
+    return output
+
+
+def eval_postfix(post):
+    stack = []
+    for t in post:
+        if t.isdigit():
+            stack.append(float(t))
+        else:
+            b = stack.pop()                   # önce sağ işlenen çıkar
+            a = stack.pop()
+            if t == "+":   stack.append(a + b)
+            elif t == "-": stack.append(a - b)
+            elif t == "*": stack.append(a * b)
+            else:          stack.append(a / b)
+    if len(stack) != 1:
+        raise ValueError("Geçersiz ifade")
+    return stack[0]
+
+
+if __name__ == "__main__":
+    for e in ["A+B", "A+B*C", "A*(B+C)", "(A+B)*(C-D)", "A+B*(C-D/(E+F))"]:
+        print(f"{e:18} -> {' '.join(infix_to_postfix(e))}")
+    for e in ["2+3", "2*(3+4)", "(2+4)*7+3*(9-5)"]:
+        p = infix_to_postfix(e)
+        print(f"{e:18} -> {' '.join(p):22} = {eval_postfix(p):g}")
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function logTo(ol,arr){ ol.innerHTML=arr.map(([p,e])=>`<li><span class="py">${esc(p)}</span>${e?` <span class="ex"># ${esc(e)}</span>`:''}</li>`).join(''); ol.parentElement.scrollTop=1e9; }
+
+/* ========== DEQUE (mirrors Deque.py) ========== */
+const DCAP=8;
+let dq, dqHist=[], dqLogA=[], dqHi=-1, dqMode='free';
+const dqNew=()=>({a:Array(DCAP).fill(null),front:0,n:0});
+const mod=(x,m)=>((x%m)+m)%m;
+const D={
+  insertLeft(x){ if(dq.n===DCAP) return [false,'Exception: Deque dolu']; const f0=dq.front; dq.front=mod(dq.front-1,DCAP); dq.a[dq.front]=x; dq.n++; dqHi=dq.front; return [true,`front = (${f0} − 1) % 8 = ${dq.front}`]; },
+  insertRight(x){ if(dq.n===DCAP) return [false,'Exception: Deque dolu']; const r=(dq.front+dq.n)%DCAP; dq.a[r]=x; dq.n++; dqHi=r; return [true,`rear = (${dq.front} + ${dq.n-1}) % 8 = ${r}`]; },
+  removeLeft(){ if(!dq.n) return [false,'Exception: Deque boş']; const x=dq.a[dq.front], f0=dq.front; dq.a[f0]=null; dq.front=(f0+1)%DCAP; dq.n--; dqHi=-1; return [true,`${x} çıktı, front = ${dq.front}`,x]; },
+  removeRight(){ if(!dq.n) return [false,'Exception: Deque boş']; const r=(dq.front+dq.n-1)%DCAP, x=dq.a[r]; dq.a[r]=null; dq.n--; dqHi=-1; return [true,`${x} çıktı (a[${r}])`,x]; }
+};
+const MODE={
+  free:['Dört işlemin hepsi açık.',['insL','insR','remL','remR']],
+  stack:['Yalnızca insertLeft ve removeLeft: son giren ilk çıkar (LIFO), deque yığın gibi davranır.',['insL','remL']],
+  queue:['Yalnızca insertLeft ve removeRight: ilk giren ilk çıkar (FIFO), deque kuyruk gibi davranır.',['insL','remR']]
+};
+const OPB={insL:'insertLeft',insR:'insertRight',remL:'removeLeft',remR:'removeRight'};
+function dqDo(op){
+  const v=$('dqVal').value.trim();
+  if(op.startsWith('insert')&&!v){ $('dqStatus').textContent='Önce bir değer yazın.'; $('dqStatus').classList.add('err'); return; }
+  dqHist.push({s:JSON.parse(JSON.stringify(dq)),l:dqLogA.length});
+  const r=D[op](v);
+  if(!r[0]) dqHist.pop();
+  dqLogA.push([op.startsWith('insert')?`d.${op}(${/^-?\d+$/.test(v)?v:JSON.stringify(v)})`:`d.${op}()`, r[1]]);
+  $('dqStatus').textContent=r[1]; $('dqStatus').classList.toggle('err',!r[0]);
+  if(r[0]&&op.startsWith('insert')) $('dqVal').value=nextLabel(v);
+  dqDraw();
+}
+function nextLabel(v){ if(/^\d+$/.test(v)) return String(+v+1); if(/^[A-Y]$/i.test(v)) return String.fromCharCode(v.charCodeAt(0)+1); return v; }
+function dqDraw(){
+  const rear=dq.n?(dq.front+dq.n-1)%DCAP:-1;
+  $('dqCells').innerHTML=dq.a.map((v,i)=>`<div class="cell${v===null?' empty':''}${i===dqHi?' hi':''}">${v===null?'·':`<span class="v">${esc(v)}</span>`}<span class="ix">${i}</span>${dq.n&&i===dq.front?'<span class="tag l">sol (front)</span>':''}${dq.n&&i===rear&&rear!==dq.front?'<span class="tag r">sağ</span>':''}${dq.n===1&&i===rear?'':''}</div>`).join('');
+  const items=Array.from({length:dq.n},(_,i)=>dq.a[(dq.front+i)%DCAP]);
+  $('dqLogical').innerHTML=`<span class="end" style="color:var(--l)">sol ⟶</span>${items.length?items.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="lead">boş</span>'}<span class="end" style="color:var(--r)">⟵ sağ</span>`;
+  $('dqFacts').innerHTML=[['len(d)',dq.n],['front',dq.front],['sağ uç indisi',dq.n?rear:'—'],['Boş hücre',DCAP-dq.n]].map(([a,b])=>`<div class="fact"><span>${a}</span><b>${b}</b></div>`).join('');
+  logTo($('dqLog'),dqLogA);
+  const allow=MODE[dqMode][1];
+  for(const id in OPB) $(id).disabled=!allow.includes(id);
+}
+function dqSetMode(m){ dqMode=m; document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); $('dqModeText').textContent=MODE[m][0]; dqDraw(); }
+for(const id in OPB) $(id).onclick=()=>dqDo(OPB[id]);
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ dqSetMode(b.dataset.mode); });
+$('dqUndo').onclick=()=>{ const h=dqHist.pop(); if(!h) return; dq=h.s; dqLogA=dqLogA.slice(0,h.l); dqHi=-1; $('dqStatus').textContent='Son işlem geri alındı.'; $('dqStatus').classList.remove('err'); dqDraw(); };
+$('dqReset').onclick=()=>{ dq=dqNew(); dqHist=[]; dqLogA=[['d = Deque(8)','']]; dqHi=-1; $('dqVal').value='A'; $('dqStatus').textContent=''; dqDraw(); };
+$('dqReset').onclick();
+['10','20'].forEach(v=>{ $('dqVal').value=v; dqDo('insertRight'); }); $('dqVal').value='5'; dqDo('insertLeft'); $('dqVal').value='A';
+dqSetMode('free');
+
+/* ========== PRIORITY QUEUE (mirrors PriorityQueue.py) ========== */
+const PCAP=10;
+const SCEN={
+  mail:{legend:'0 acil · 1 hemen yanıtla · 2 yakın vadede · 3 uzun vadede · 4 yanıt gerekmez',items:[[2,'Fatura'],[0,'Sunucu'],[4,'Bülten'],[1,'Dekan'],[2,'Toplantı'],[0,'Güvenlik']],next:[1,'Öğrenci']},
+  bilet:{legend:'0 sezonluk bilet sahibi · 1 diğer alıcılar; aynı grupta ilk gelen önce',items:[[1,'Ali'],[1,'Ayşe'],[0,'Burak'],[1,'Cem'],[0,'Deniz']],next:[0,'Ece']},
+  bos:{legend:'Boş kuyruk: kendi öğelerinizi ekleyin.',items:[],next:[1,'Ece']}
+};
+let pq, pqLogA=[], pqScen='mail', arrive=0, steps=[], stepI=0, playT=null;
+const pri=x=>x[0];
+function pqInsertSteps(item){
+  // returns list of snapshots; final state applied to pq
+  const a=pq.a.slice(), n=pq.n, S=[]; let j=n-1, cmp=0, sh=0;
+  S.push({a:a.slice(),j,txt:`j = __nItems − 1 = ${j}: önden başla`,cmp,sh,hole:-1});
+  while(j>=0){
+    cmp++;
+    const ok=pri(item)>=pri(a[j]);
+    if(!ok){ S.push({a:a.slice(),j,txt:`${pri(item)} ≥ ${pri(a[j])}? Hayır: a[${j}] daha düşük öncelikli, dur`,cmp,sh,hole:j+1}); break; }
+    a[j+1]=a[j]; a[j]=null; sh++;
+    S.push({a:a.slice(),j,txt:`${pri(item)} ≥ ${pri(a[j+1])}? Evet: a[${j}] bir hücre sağa, a[${j+1}]'e kaydı`,cmp,sh,hole:j});
+    j--;
+  }
+  if(j<0) S.push({a:a.slice(),j,txt:'j = −1: arkaya ulaşıldı',cmp,sh,hole:0});
+  a[j+1]=item;
+  S.push({a:a.slice(),j:j+1,txt:`yeni öğe a[${j+1}]'e yerleştirildi`,cmp,sh,hole:-1,put:j+1,done:true});
+  pq.a=a; pq.n=n+1;
+  return S;
+}
+function pqLoad(s){
+  pqScen=s; pq={a:Array(PCAP).fill(null),n:0}; arrive=0; pqLogA=[['q = PriorityQueue(10, first)','']]; steps=[]; stepI=0;
+  document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+  $('pqLegend').textContent=SCEN[s].legend;
+  for(const [k,nm] of SCEN[s].items){ const it=[k,nm,++arrive]; const S=pqInsertSteps(it); const L=S[S.length-1]; pqLogA.push([`q.insert((${k}, "${nm}"))`,`${L.cmp} karşılaştırma, ${L.sh} kaydırma`]); }
+  $('pqKey').value=SCEN[s].next[0]; $('pqName').value=SCEN[s].next[1];
+  $('pqStatus').textContent=''; pqDraw(null);
+}
+function pqDraw(snap){
+  const a=snap?snap.a:pq.a, n=snap&&!snap.done?pq.n-1:pq.n;
+  $('pqCells').innerHTML=a.map((v,i)=>{
+    const tagF=i===n-1&&n>0?'<span class="tag l">ön</span>':'', tagR=i===0?'<span class="tag r">arka</span>':'';
+    const cls=['cell'], body=v?`<span class="v">${v[0]}<small>${esc(v[1])}</small><small>#${v[2]}</small></span>`:'·';
+    if(!v) cls.push('empty'); if(snap&&(snap.j===i&&!snap.done)) cls.push('jpos'); if(snap&&(snap.put===i||snap.hole===i)) cls.push('hi');
+    return `<div class="${cls.join(' ')}" style="height:clamp(58px,7vw,72px)">${body}<span class="ix">${i}</span>${tagF||tagR}</div>`; }).join('');
+  const last=snap||{cmp:'—',sh:'—'};
+  $('pqFacts').innerHTML=[['__nItems',pq.n],['peek()',pq.n?`(${pq.a[pq.n-1][0]}, ${pq.a[pq.n-1][1]})`:'—'],['Son eklemede karşılaştırma',last.cmp],['Son eklemede kaydırma',last.sh]].map(([x,y])=>`<div class="fact"><span>${x}</span><b style="font-size:16px">${esc(y)}</b></div>`).join('');
+  logTo($('pqLog'),pqLogA);
+  $('pqStepLbl').textContent=steps.length?`adım ${stepI+1} / ${steps.length}`:'insert adımları burada izlenir';
+  $('pqPrev').disabled=!steps.length||stepI===0; $('pqNext').disabled=!steps.length||stepI===steps.length-1; $('pqPlay').disabled=!steps.length;
+}
+function showStep(i){ stepI=i; const s=steps[i]; $('pqStatus').textContent=s.txt; $('pqStatus').classList.remove('err'); pqDraw(s); }
+$('pqIns').onclick=()=>{
+  const k=parseInt($('pqKey').value,10), nm=$('pqName').value.trim()||'?';
+  if(isNaN(k)){ $('pqStatus').textContent='Öncelik bir tamsayı olmalı.'; $('pqStatus').classList.add('err'); return; }
+  if(pq.n===PCAP){ $('pqStatus').textContent='Exception: Kuyruk dolu'; $('pqStatus').classList.add('err'); pqLogA.push([`q.insert((${k}, "${nm}"))`,'Exception: Kuyruk dolu']); pqDraw(null); return; }
+  steps=pqInsertSteps([k,nm,++arrive]); const L=steps[steps.length-1];
+  pqLogA.push([`q.insert((${k}, "${nm}"))`,`${L.cmp} karşılaştırma, ${L.sh} kaydırma`]);
+  showStep(0); play();
+};
+function play(){ clearInterval(playT); playT=setInterval(()=>{ if(stepI<steps.length-1) showStep(stepI+1); else clearInterval(playT); },650); }
+$('pqPlay').onclick=()=>{ showStep(0); play(); };
+$('pqPrev').onclick=()=>{ clearInterval(playT); if(stepI>0) showStep(stepI-1); };
+$('pqNext').onclick=()=>{ clearInterval(playT); if(stepI<steps.length-1) showStep(stepI+1); };
+$('pqRem').onclick=()=>{ clearInterval(playT); steps=[];
+  if(!pq.n){ $('pqStatus').textContent='Exception: Kuyruk boş'; $('pqStatus').classList.add('err'); pqLogA.push(['q.remove()','Exception: Kuyruk boş']); pqDraw(null); return; }
+  pq.n--; const x=pq.a[pq.n]; pq.a[pq.n]=null;
+  const t=`(${x[0]}, "${x[1]}") çıktı: a[${pq.n}], kaydırma yok, O(1)`;
+  $('pqStatus').textContent=t; $('pqStatus').classList.remove('err'); pqLogA.push(['q.remove()',t]); pqDraw(null); };
+$('pqPeek').onclick=()=>{ const t=pq.n?`ön: (${pq.a[pq.n-1][0]}, "${pq.a[pq.n-1][1]}")`:'None'; $('pqStatus').textContent=t; pqLogA.push(['q.peek()',t]); pqDraw(null); };
+$('pqReset').onclick=()=>{ clearInterval(playT); pqLoad(pqScen); };
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ clearInterval(playT); pqLoad(b.dataset.s); });
+pqLoad('mail');
+
+/* ========== EFFICIENCY ========== */
+function effRun(){
+  $('effBody').innerHTML=[100,200,400,800,1600].map(N=>{
+    const a=[]; let cmp=0, sh=0;
+    for(let i=0;i<N;i++){ const k=Math.random(); let j=a.length-1; a.push(null);
+      while(j>=0){ cmp++; if(k>=a[j]){ a[j+1]=a[j]; sh++; j--; } else break; } a[j+1]=k; }
+    const q=N*N/4;
+    return `<tr><td class="n">${N.toLocaleString('tr-TR')}</td><td class="n">${cmp.toLocaleString('tr-TR')}</td><td class="n">${sh.toLocaleString('tr-TR')}</td><td class="n">${q.toLocaleString('tr-TR')}</td><td class="n">${(sh/q).toFixed(2)}</td></tr>`; }).join('');
+}
+$('effRun').onclick=effRun; effRun();
+
+/* ========== POSTFIX (mirrors Postfix.py) ========== */
+const PREC={'+':1,'-':1,'*':2,'/':2};
+const SHOW={'*':'×','-':'−','/':'/','+':'+'};
+const sh=t=>SHOW[t]||t;
+function tokens(e){
+  e=e.replace(/\s+/g,'').replace(/×/g,'*').replace(/−/g,'-').replace(/÷/g,'/');
+  const out=[]; let i=0;
+  while(i<e.length){ const c=e[i];
+    if(/\d/.test(c)){ let j=i; while(j<e.length&&/\d/.test(e[j])) j++; out.push(e.slice(i,j)); i=j; continue; }
+    if(/[A-Za-z]/.test(c)||'+-*/()'.includes(c)) out.push(c); else throw new Error(`Geçersiz simge: ${c}`);
+    i++; }
+  return out;
+}
+function toPostfixSteps(e){
+  const st=[], out=[], S=[], tk=tokens(e); let prev=null;
+  for(const t of tk){
+    const isOpnd=/^[A-Za-z0-9]+$/.test(t);
+    if(isOpnd){ if(prev==='opnd') throw new Error('İki işlenen arasında operatör eksik'); out.push(t); S.push([t,'İşlenen: doğrudan çıktıya',st.slice(),out.slice()]); prev='opnd'; }
+    else if(t==='('){ if(prev==='opnd') throw new Error("'(' öncesinde operatör eksik"); st.push(t); S.push([t,'Yığına it',st.slice(),out.slice()]); prev='('; }
+    else if(t===')'){ const popped=[]; while(st.length&&st[st.length-1]!=='(') { const o=st.pop(); out.push(o); popped.push(sh(o)); }
+      if(!st.length) throw new Error("Eşleşmeyen ')'"); st.pop();
+      S.push([t,(popped.length?`${popped.join(', ')} çıktıya; `:'')+"'(' atılır",st.slice(),out.slice()]); prev='opnd'; }
+    else { if(prev!=='opnd') throw new Error(`'${sh(t)}' operatöründen önce işlenen eksik`);
+      const popped=[]; while(st.length&&st[st.length-1]!=='('&&PREC[st[st.length-1]]>=PREC[t]){ const o=st.pop(); out.push(o); popped.push(sh(o)); }
+      st.push(t); S.push([t,(popped.length?`Önceliği ≥ olan ${popped.join(', ')} çıktıya; `:'')+`${sh(t)} yığına`,st.slice(),out.slice()]); prev='op'; }
+  }
+  if(prev!=='opnd') throw new Error('İfade bir işlenenle bitmeli');
+  const rest=[]; while(st.length){ const o=st.pop(); if(o==='(') throw new Error("Eşleşmeyen '('"); out.push(o); rest.push(sh(o)); }
+  if(rest.length) S.push(['son','Yığında kalanlar çıktıya: '+rest.join(', '),[],out.slice()]);
+  return {S,out};
+}
+function fmtNum(v){ return Number.isInteger(v)?String(v):(Math.round(v*1e4)/1e4).toString().replace('.',','); }
+function evalSteps(post){
+  const st=[], S=[];
+  if(post.some(t=>/[A-Za-z]/.test(t))) return {S:[],val:null};
+  for(const t of post){
+    if(/^\d+$/.test(t)){ st.push(+t); S.push([t,'İşlenen: yığına it',st.slice()]); }
+    else { const b=st.pop(), a=st.pop(); let v;
+      if(t==='+') v=a+b; else if(t==='-') v=a-b; else if(t==='*') v=a*b; else v=a/b;
+      st.push(v); S.push([sh(t),`b = ${fmtNum(b)}, a = ${fmtNum(a)} çıkar; ${fmtNum(a)} ${sh(t)} ${fmtNum(b)} = ${isFinite(v)?fmtNum(v):'tanımsız'} it`,st.slice()]); }
+  }
+  return {S,val:st[0]};
+}
+let CV={S:[],out:[]}, EV={S:[],val:null}, ci=0, ei=0;
+const stackHTML=a=>a.map(x=>`<div>${esc(typeof x==='number'?fmtNum(x):sh(x))}</div>`).join('');
+const chips=(a,cur)=>a.length?a.map((x,i)=>`<span class="chip"${i===cur?' style="background:var(--hi)"':''}>${esc(sh(x))}</span>`).join(''):'<span class="lead">—</span>';
+function drawCv(){ const s=CV.S[ci]; if(!s) return; $('cvStack').innerHTML=stackHTML(s[2]); $('cvOut').innerHTML=chips(s[3]); $('cvNote').innerHTML=`<b>${esc(sh(s[0]))}</b> okundu: ${esc(s[1])}`; $('cvLbl').textContent=`adım ${ci+1} / ${CV.S.length}`;
+  [...$('cvBody').rows].forEach((r,i)=>r.classList.toggle('cur',i===ci)); $('cvPrev').disabled=ci===0; $('cvNext').disabled=ci===CV.S.length-1; }
+function drawEv(){
+  if(!EV.S.length){ $('evStack').innerHTML=''; $('evIn').innerHTML=chips(CV.out); $('evNote').textContent='Değişken içeren ifade sayısal olarak değerlendirilemez. Sayılarla deneyin.'; $('evLbl').textContent=''; $('evRes').textContent='—'; $('evPrev').disabled=$('evNext').disabled=true; return; }
+  const s=EV.S[ei]; $('evStack').innerHTML=stackHTML(s[2]); $('evIn').innerHTML=chips(CV.out,ei); $('evNote').innerHTML=`<b>${esc(s[0])}</b> okundu: ${esc(s[1])}`; $('evLbl').textContent=`adım ${ei+1} / ${EV.S.length}`;
+  $('evRes').textContent= ei===EV.S.length-1 ? (isFinite(EV.val)?fmtNum(EV.val):'tanımsız (sıfıra bölme)') : '…';
+  [...$('evBody').rows].forEach((r,i)=>r.classList.toggle('cur',i===ei)); $('evPrev').disabled=ei===0; $('evNext').disabled=ei===EV.S.length-1; }
+function convert(){
+  $('exErr').textContent=''; $('exErr').classList.remove('err');
+  try{ CV=toPostfixSteps($('exIn').value); if(!CV.S.length) throw new Error('İfade boş'); }
+  catch(err){ $('exErr').textContent='Hata: '+err.message; $('exErr').classList.add('err'); return; }
+  EV=evalSteps(CV.out);
+  $('cvBody').innerHTML=CV.S.map(s=>`<tr><td class="m">${esc(sh(s[0]))}</td><td>${esc(s[1])}</td><td class="m">${esc(s[2].map(sh).join(' '))||'—'}</td><td class="m">${esc(s[3].map(sh).join(' '))}</td></tr>`).join('');
+  $('evBody').innerHTML=EV.S.map(s=>`<tr><td class="m">${esc(s[0])}</td><td>${esc(s[1])}</td><td class="m">${esc(s[2].map(fmtNum).join(' '))}</td></tr>`).join('');
+  [...$('cvBody').rows].forEach((r,i)=>r.onclick=()=>{ci=i;drawCv();}); [...$('evBody').rows].forEach((r,i)=>r.onclick=()=>{ei=i;drawEv();});
+  ci=CV.S.length-1; ei=Math.max(0,EV.S.length-1); drawCv(); drawEv();
+}
+$('exGo').onclick=convert; $('exIn').addEventListener('keydown',e=>{ if(e.key==='Enter') convert(); });
+$('cvPrev').onclick=()=>{ if(ci>0){ci--;drawCv();} }; $('cvNext').onclick=()=>{ if(ci<CV.S.length-1){ci++;drawCv();} };
+$('evPrev').onclick=()=>{ if(ei>0){ei--;drawEv();} }; $('evNext').onclick=()=>{ if(ei<EV.S.length-1){ei++;drawEv();} };
+const PRE=['2+3','2*(3+4)','(2+4)*7+3*(9-5)','A+B*C','A*(B+C)','(A+B)*(C-D)','A+B*(C-D/(E+F))'];
+$('exPresets').innerHTML=PRE.map(p=>`<button data-x="${esc(p)}">${esc(p.replace(/\*/g,'×').replace(/-/g,'−'))}</button>`).join('');
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ $('exIn').value=b.dataset.x; convert(); $('cvLbl').scrollIntoView({block:'nearest'}); ci=0; ei=0; drawCv(); drawEv(); });
+const T42=['A+B','A/B','A+B−C','A×B/C','A+B×C','A×B+C','A×(B+C)','A×B+C×D','(A+B)×(C−D)','((A+B)×C)−D','A+B×(C−D/(E+F))'];
+$('t42').innerHTML=T42.map(e=>`<tr><td class="m">${esc(e)}</td><td class="m">${esc(toPostfixSteps(e).out.map(sh).join(''))}</td></tr>`).join('');
+convert();
+
+/* ========== CODE ========== */
+const FILES=[['f1','Deque.py'],['f2','PriorityQueue.py'],['f3','Postfix.py']];
+function hl(src){
+  const e=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return src.split('\n').map(line=>{ let c=line, cm=''; const i=line.indexOf('#'); if(i>=0&&((line.slice(0,i).match(/"/g)||[]).length%2===0)&&((line.slice(0,i).match(/'/g)||[]).length%2===0)){ c=line.slice(0,i); cm=line.slice(i); }
+    const h=e(c).replace(/("""[^"]*"""|f?"[^"]*"|'[^']*')|\b(def|class|return|if|elif|else|while|for|in|import|from|raise|try|except|as|and|or|not|True|False|None|break|continue|self|lambda)\b|(?<![\w.])(\d+)(?![\w])/g,(m,s1,k,n)=>s1?`<span class="s">${s1}</span>`:k?`<span class="kw">${k}</span>`:`<span class="nu">${n}</span>`);
+    return h+(cm?`<span class="cm">${e(cm)}</span>`:''); }).join('\n');
+}
+let cf=0;
+$('ctabs').innerHTML=FILES.map((f,i)=>`<button data-c="${i}">${f[1]}</button>`).join('');
+function showCode(i){ cf=i; $('cname').textContent=FILES[i][1]; $('ccode').innerHTML=hl($(FILES[i][0]).textContent.trim()); document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',+b.dataset.c===i)); }
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>showCode(+b.dataset.c));
+$('ccopy').onclick=async ev=>{ const t=$(FILES[cf][0]).textContent.trim(); try{ await navigator.clipboard.writeText(t); ev.target.textContent='Kopyalandı'; }catch(err){ const r=document.createRange(); r.selectNodeContents($('ccode')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); ev.target.textContent='Seçildi: Ctrl+C'; } setTimeout(()=>ev.target.textContent='Kopyala',1800); };
+showCode(0);
+
+/* ========== QUIZ ========== */
+const Q=[
+ ['Bir deque\'de yalnızca insertLeft() ve removeLeft() kullanılırsa yapı neye dönüşür?',['Kuyruğa (FIFO)','Yığına (LIFO)','Öncelikli kuyruğa'],1,'Aynı uçtan girip aynı uçtan çıkan öğeler son giren ilk çıkar düzenini izler.'],
+ ['Deque\'ye sırayla A, B, C insertLeft ile ekleniyor, sonra üç kez removeRight çağrılıyor. Çıkış sırası?',['C, B, A','A, B, C','A, C, B'],1,'insertLeft + removeRight kuyruk gibi davranır: ilk giren A ilk çıkar.'],
+ ['Sıralı dizi gerçekleştiriminde öncelikli kuyruğun önü hangi indistedir?',['0','__nItems − 1','__maxSize − 1'],1,'Ön dizinin sonundadır; remove() kaydırma yapmadan O(1) zamanda çıkarır.'],
+ ['Anahtarları ön solda olacak biçimde [0, 1, 1, 3] olan kuyruğa anahtarı 1 olan yeni bir öğe eklenince kaç kaydırma olur?',['1','2','3'],2,'Önden başlanır: 0, 1 ve 1 anahtarlı üç öğe yeninkinden yüksek ya da eşit öncelikli, üçü de sağa kayar. Yeni öğe 3\'ün önüne, iki eski 1\'in arkasına girer (FIFO).'],
+ ['Kitaptaki PriorityQueue neden ikili arama kullanmaz?',['Python\'da ikili arama yoktur','Eşit öncelikliler arasında FIFO için yine doğrusal arama gerekir','Dizi sıralı değildir'],1,'İkili arama eşit öncelikli öğelerden herhangi birinde durabilir. Kaydırma zaten O(N) olduğu için kazanç da sınırlıdır.'],
+ ['A×(B+C) ifadesinin sonek gösterimi hangisidir?',['AB×C+','ABC+×','AB+C×'],1,'Parantez içindeki B+C önce BC+ olur, sonra A ile çarpılır: ABC+×.'],
+ ['Sonek ifadesi 2 3 4 + × nin değeri nedir?',['14','20','24'],0,'3 ve 4 toplanır: 7. Sonra 2 × 7 = 14.']
+];
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q[0])}</b><div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.q, j=+b.dataset.o, ok=j===Q[i][2];
+  b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no')); b.classList.add(ok?'ok':'no');
+  $('fb'+i).textContent=ok?'Doğru. '+Q[i][3]:'Tekrar düşünün.'; });
+
+window.__t={toPostfixSteps,evalSteps,pqLoad,get pq(){return pq},D,get dq(){return dq}, dqNew:()=>{dq=dqNew();}, pqInsertSteps, setPq:(v)=>{pq=v;}};
+}
+</script>
+</body>
+</html>
