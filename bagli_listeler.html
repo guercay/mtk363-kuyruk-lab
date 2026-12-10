@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bağlı Listeler — Etkileşimli Ders Notu</title>
+<style>
+:root{
+  --bg:#f7f7f4; --card:#ffffff; --ink:#1d232b; --muted:#5d6670; --line:#d9dcd6;
+  --blue:#2f6fb0; --blue-l:#e5eff9; --green:#2e8b57; --green-l:#e3f4ea;
+  --orange:#d9822b; --orange-l:#fdf0e1; --purple:#7b4fb3; --purple-l:#f1eaf9;
+  --teal:#13878a; --teal-l:#e0f3f3; --red:#c43c3c; --red-l:#fbe7e7; --yellow-l:#fff6d6;
+  --code:#1f2530; --code-ink:#e6e9ee;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header.top{background:#1f2b38;color:#fff;padding:28px 20px 22px}
+header.top .wrap{max-width:1180px;margin:0 auto}
+header.top h1{margin:0 0 4px;font-size:30px;letter-spacing:.2px}
+header.top p{margin:0;color:#c7d2dd}
+nav.toc{position:sticky;top:0;z-index:20;background:#ffffffee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{max-width:1180px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:14px;padding:6px 10px;border-radius:6px}
+nav.toc a:hover{background:var(--blue-l)}
+main{max-width:1180px;margin:0 auto;padding:10px 16px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:22px 0;scroll-margin-top:56px}
+h2{margin:0 0 10px;font-size:24px}
+h2 .num{color:var(--blue);margin-right:8px}
+h3{margin:22px 0 8px;font-size:19px}
+p{margin:8px 0}
+code,.mono{font-family:var(--mono);font-size:.92em}
+p code, li code, td code{background:#eef0ec;padding:1px 5px;border-radius:4px}
+pre.code{background:var(--code);color:var(--code-ink);padding:12px 14px;border-radius:8px;overflow-x:auto;font:13.5px/1.55 var(--mono);margin:10px 0}
+pre.code .c{color:#8fa1b3}
+pre.code .k{color:#f0a36b}
+pre.code .s{color:#a8d08d}
+.note{border-left:4px solid var(--blue);background:var(--blue-l);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.note.warn{border-color:var(--orange);background:var(--orange-l)}
+.note.ok{border-color:var(--green);background:var(--green-l)}
+.note.py{border-color:var(--purple);background:var(--purple-l)}
+.note b.t{display:block;margin-bottom:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fcfcfa}
+button{font:inherit;font-size:14px;border:1px solid #b9c0c8;background:#fff;color:var(--ink);padding:6px 12px;border-radius:7px;cursor:pointer}
+button:hover{background:#f0f3f6}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.pri:hover{background:#255d95}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=number]{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #b9c0c8;border-radius:7px;width:120px}
+label.small{font-size:13px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+table.t{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.t th{background:#f0f2ee}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:600}
+.pill.g{background:var(--green-l);color:var(--green)} .pill.r{background:var(--red-l);color:var(--red)}
+.pill.o{background:var(--orange-l);color:#a85f14} .pill.b{background:var(--blue-l);color:var(--blue)}
+.muted{color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button.right{background:var(--green-l);border-color:var(--green)}
+.opts button.wrong{background:var(--red-l);border-color:var(--red)}
+.fb{margin-top:6px;padding:8px 12px;border-radius:8px;display:none}
+.fb.show{display:block}
+.fb.good{background:var(--green-l)} .fb.bad{background:var(--red-l)}
+
+/* ---- Laboratuvar ---- */
+#lab .labgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+@media (max-width:980px){#lab .labgrid{grid-template-columns:1fr}}
+.canvas{border:1px solid var(--line);border-radius:10px;background:#fbfcfd;overflow-x:auto;min-height:290px}
+.canvas svg{display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctl.sep{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.mode{display:inline-flex;border:1px solid #b9c0c8;border-radius:8px;overflow:hidden}
+.mode button{border:none;border-radius:0}
+.mode button.on{background:var(--ink);color:#fff}
+.msg{min-height:58px;padding:10px 12px;border-radius:8px;background:var(--yellow-l);border:1px solid #efe1a6;font-size:14.5px}
+.msg.ok{background:var(--green-l);border-color:#b9dfc8}
+.msg.err{background:var(--red-l);border-color:#efc1c1}
+.codepanel{background:var(--code);color:var(--code-ink);border-radius:8px;font:12.5px/1.5 var(--mono);padding:8px 0;overflow-x:auto;max-height:360px;overflow-y:auto}
+.codepanel div{white-space:pre;padding:0 12px}
+.codepanel div.hl{background:#3d4a2a;box-shadow:inset 4px 0 0 #c5e26b}
+.codepanel .ln{display:inline-block;width:22px;color:#6c7886;user-select:none}
+.vars{font:13px/1.5 var(--mono);display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.vars span{padding:2px 8px;border-radius:6px;background:#eef1f4}
+.stats{font-size:13.5px;color:var(--muted)}
+.console{background:#10151b;color:#cfe8cf;font:12.5px/1.5 var(--mono);border-radius:8px;padding:8px 10px;min-height:44px;max-height:150px;overflow:auto;white-space:pre-wrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+.stepbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stepbar .count{font-size:13px;color:var(--muted);min-width:90px}
+input[type=range]{width:110px}
+
+/* ---- küçük demolar ---- */
+.arr{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.arr div{width:46px;height:38px;border:1px solid #9aa6b2;border-radius:5px;display:flex;align-items:center;justify-content:center;font:13px var(--mono);background:#fff;transition:background .3s,transform .3s}
+.arr div.mv{background:var(--orange-l);transform:translateX(4px)}
+.arr div.nw{background:var(--green-l)}
+.arr div.empty{background:#f2f2f2;color:#aaa}
+.chainmini{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0;font:13px var(--mono)}
+.chainmini .nd{border:1px solid var(--blue);background:var(--blue-l);border-radius:6px;padding:4px 8px;position:relative}
+.chainmini .nd.f{box-shadow:0 0 0 2px var(--green)}
+.chainmini .nd.l{outline:2px solid var(--orange);outline-offset:2px}
+.chainmini .ar{color:var(--muted)}
+.houses{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.houses div{width:54px;height:54px;border:1px solid #9aa6b2;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;background:#fff;transition:background .25s}
+.houses div.vis{background:var(--orange-l)} .houses div.hit{background:var(--green-l);border-color:var(--green)}
+.party{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.party .p{padding:6px 10px;border-radius:999px;border:1px solid #b9c0c8;background:#fff;font-size:14px}
+.party .p.on{background:var(--teal-l);border-color:var(--teal)}
+.memrow{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.bar{height:16px;background:var(--blue);border-radius:3px;min-width:2px}
+.bar.o{background:var(--orange)}
+.qnum{font-weight:700;color:var(--blue);margin-right:6px}
+.quiz .q{border-top:1px solid var(--line);padding:14px 0}
+.quiz .q:first-child{border-top:none}
+.score{font-weight:700}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Bağlı Listeler</h1>
+  <p>Bölüm 5 · Etkileşimli ders notu: bağlantılar, referanslar, temel metotlar, çift uçlu listeler ve verimlilik</p>
+</div></header>
+<nav class="toc"><div class="wrap">
+  <a href="index.html">← Kuyruk laboratuvarı</a><a href="#giris">1 · Neden?</a><a href="#baglantilar">2 · Bağlantılar</a><a href="#referanslar">3 · Referanslar</a>
+  <a href="#iliski">4 · Konum değil ilişki</a><a href="#lab">5 · Laboratuvar</a><a href="#metotlar">6 · Metotlar</a>
+  <a href="#ciftuclu">7 · Çift uçlu liste</a><a href="#verim">8 · Verimlilik</a><a href="#sinav">9 · Kendini sına</a>
+</div></nav>
+
+<main>
+
+<!-- ============ 1 GİRİŞ ============ -->
+<section id="giris">
+<h2><span class="num">1</span>Neden bağlı liste?</h2>
+<p>Dizilerin veri saklama yapısı olarak bazı dezavantajları vardır:</p>
+<ul>
+  <li><b>Sırasız dizi:</b> arama yavaştır (O(N)).</li>
+  <li><b>Sıralı dizi:</b> ekleme yavaştır, çünkü yer açmak için öğeler kaydırılır.</li>
+  <li><b>Her ikisinde de</b> silme yavaştır, çünkü boşluğu kapatmak için öğeler kaydırılır.</li>
+  <li>Dizinin <b>boyutu sabittir</b>. Büyütmek için yeni dizi oluşturup tüm öğeleri kopyalamak gerekir.</li>
+</ul>
+<p>Bağlı liste bu sorunların bir kısmını çözer ve dizilerden sonra en sık kullanılan ikinci genel amaçlı saklama yapısıdır. Yığıt ve kuyruk gibi yapıların temeli olarak dizinin yerini alabilir. Tek koşul, öğelere <b>indeksle sık sık rastgele erişim</b> gerekmemesidir.</p>
+
+<h3>Deney: başa ekleme</h3>
+<p>Aynı veriler bir dizide ve bir bağlı listede duruyor. Her ikisinin de <b>başına</b> bir öğe ekleyin ve yapılan işi karşılaştırın.</p>
+<div class="grid2">
+  <div class="card">
+    <b>Dizi</b> <span class="muted">(kapasite 8)</span>
+    <div class="arr" id="demoArr"></div>
+    <div class="row"><button class="pri" id="demoArrBtn">Başa "X" ekle</button><button id="demoReset">Sıfırla</button></div>
+    <div class="stats" id="demoArrStat">Kaydırılan öğe: 0</div>
+  </div>
+  <div class="card">
+    <b>Bağlı liste</b>
+    <div class="chainmini" id="demoLL"></div>
+    <div class="row"><button class="pri" id="demoLLBtn">Başa "X" ekle</button></div>
+    <div class="stats" id="demoLLStat">Değişen referans: 0</div>
+  </div>
+</div>
+<div class="note"><b class="t">Gözlem</b>Dizide başa ekleme, N öğenin her birini bir sağa kaydırır (N = 5 ise 5 kaydırma, N = 1.000.000 ise 1.000.000 kaydırma). Bağlı listede ise N ne olursa olsun yalnızca <b>2 referans</b> değişir: yeni bağlantının <code>__next</code>'i ve listenin <code>__first</code>'i. Dizi dolduğunda ise bir sonraki ekleme yapılamaz.</div>
+</section>
+
+<!-- ============ 2 BAĞLANTILAR ============ -->
+<section id="baglantilar">
+<h2><span class="num">2</span>Bağlantılar (Links)</h2>
+<p>Bağlı listede her veri öğesi bir <b>bağlantı</b> (link) içine yerleştirilir. Her bağlantı (1) bir miktar veri ve (2) bir sonraki bağlantıya giden bir <b>referans</b> tutar. Son bağlantıda "sonraki yok" anlamına gelen özel bir değer bulunur: Python'da <code>None</code>, Java'da <code>null</code>.</p>
+
+<h3>İki temsil yöntemi</h3>
+<p>Örnek: alışveriş listesi. Her kaydın alanları <i>tür, alt tür, miktar, birim</i>.</p>
+<div class="canvas" style="min-height:0"><svg id="svgMethods" width="1100" height="250" viewBox="0 0 1100 250"></svg></div>
+<table class="t">
+<tr><th></th><th>Yöntem 1: kayıtlar doğrudan bağlı</th><th>Yöntem 2: ayrı, iki alanlı bağlantı kaydı</th></tr>
+<tr><td>next nerede?</td><td>Veri kaydının kendi içinde (<code>next</code> alanı)</td><td>Ayrı bağlantı kaydında: [veri referansı | next referansı]</td></tr>
+<tr><td>Veriye erişim</td><td>Doğrudan</td><td>Bir referans daha izlenir</td></tr>
+<tr><td>Bellek</td><td>Daha az</td><td>Biraz daha fazla (her öğe için ek kayıt)</td></tr>
+<tr><td>Bir kayıt kaç listede?</td><td>Aynı anda yalnızca <b>bir</b> listede</td><td><b>Birden fazla</b> listede olabilir</td></tr>
+</table>
+
+<h3>Link ve LinkedList sınıfları</h3>
+<p>Listenin tamamı için ayrı bir sınıf (<code>LinkedList</code>) tanımlamak boş liste oluşturmayı ve <code>len()</code>, <code>str()</code> gibi fonksiyonları kullanmayı mümkün kılar. <code>LinkedList</code>'in tuttuğu tek şey ilk bağlantıya referanstır: <code>__first</code>.</p>
+<pre class="code"><span class="k">class</span> Link(object):                       <span class="c"># Bağlı listedeki tek bir veri öğesi</span>
+    <span class="k">def</span> __init__(self, datum, next=None):
+        self.__data = datum                 <span class="c"># bu bağlantının verisi</span>
+        self.__next = next                  <span class="c"># sonraki Link'e referans (ya da None)</span>
+    <span class="k">def</span> isLast(self):                      <span class="c"># zincirin son halkası mı?</span>
+        <span class="k">return</span> self.__next <span class="k">is</span> None
+
+<span class="k">class</span> LinkedList(object):                 <span class="c"># Listenin tamamı</span>
+    <span class="k">def</span> __init__(self):
+        self.__first = None                 <span class="c"># ilk Link'e referans (boş liste: None)</span>
+    <span class="k">def</span> isEmpty(self):                     <span class="c"># liste boş mu?</span>
+        <span class="k">return</span> self.__first <span class="k">is</span> None</pre>
+<p><code>isLast()</code> ve <code>isEmpty()</code> neredeyse aynı testtir. Fark anlamdadır: biri <i>bir halka</i> için, diğeri <i>zincirin tamamı</i> için sorulur.</p>
+
+<div class="note py"><b class="t">Öz-referanslı (self-referential) sınıf</b><code>Link</code> sınıfının <code>__next</code> özniteliği yine bir <code>Link</code>'tir. Burada bütün bir <code>Link</code> nesnesi saklansaydı tanım bir Matruşka bebeği gibi sonsuza kadar iç içe geçer ve sonsuz bellek gerekirdi. Bunun yerine nesnenin <b>referansı</b> (genellikle bellek adresi) saklanır. Adresin boyutu sabit olduğu için her <code>Link</code> sabit boyutlu olur. Örneğin 64 bitlik bir sistemde bir referans 8 bayttır. Bu boyut, referansın gösterdiği listenin 3 ya da 3 milyon elemanlı olmasından etkilenmez.</div>
+</section>
+
+<!-- ============ 3 REFERANSLAR ============ -->
+<section id="referanslar">
+<h2><span class="num">3</span>Referanslar ve temel tipler</h2>
+<p><b>Temel (ilkel) tipler</b> (tamsayı, Boolean, kayan noktalı sayı) sabit boyutludur ve genellikle 1–2 makine sözcüğü yer kaplar. <b>Referans tipleri</b> (diziler, dizgiler, kayıtlar, kullanıcı sınıfları) ayrı bir bellek bölgesinde durur. Fonksiyonlar arasında yapının tamamı kopyalanmaz, yalnızca referansı aktarılır. Python'da hangisinin hangisi olduğu açıkça görünmez. Veri yapısı yazarken ise bu ayrım önem kazanır.</p>
+
+<div class="grid2">
+<div class="card">
+<b>Tahmin et 1: Program ne yazdırır?</b>
+<pre class="code"><span class="k">def</span> increment(a, b):
+    a += 1
+    b[0] += 1
+
+x = 1
+y = [1]
+increment(x, y)
+print(x, y)</pre>
+<div class="opts" id="incOpts"></div>
+<div class="fb" id="incFb"></div>
+</div>
+<div class="card">
+<b>Bellekte ne oluyor?</b>
+<div id="incMem" class="muted" style="font-size:14px">Bir seçenek işaretleyince bellek durumu burada adım adım gösterilir.</div>
+<div class="row"><button id="incStep" disabled>Sonraki adım ▶</button><span class="stats" id="incStepTxt"></span></div>
+</div>
+</div>
+
+<div class="note py"><b class="t">Python ayrıntısı (kitaptaki "kopya" anlatımının teknik karşılığı)</b>Python aslında her argümanı aynı şekilde, <b>nesne referansı</b> olarak aktarır. Fark nesnenin <b>değiştirilebilir</b> olup olmamasından gelir. <code>int</code> değiştirilemez bir nesnedir. <code>a += 1</code> var olan 1'i değiştirmez, yeni bir 2 nesnesi oluşturup <code>a</code> adını ona bağlar. Bu yüzden <code>x</code> etkilenmez. <code>list</code> ise değiştirilebilir. <code>b[0] += 1</code>, <code>x</code>'in değil <code>y</code>'nin gösterdiği aynı liste nesnesini yerinde değiştirir. Sonuç kitaptaki gibidir, ama mekanizma "kopya" değil "yeniden bağlama"dır.</div>
+
+<h3>Tahmin et 2: <code>is</code> mi, <code>==</code> mi?</h3>
+<p><code>is</code> yalnızca <b>okların aynı nesneyi gösterip göstermediğine</b> bakar. <code>==</code> ise okları izleyip <b>değerleri</b> karşılaştırır. Her ifade için tahmininizi seçin.</p>
+<pre class="code">&gt;&gt;&gt; x = 10
+&gt;&gt;&gt; lx = [10]
+&gt;&gt;&gt; ly = [5 + 5]</pre>
+<table class="t" id="isTable"><tr><th>İfade</th><th>Tahmininiz</th><th>Açıklama</th></tr></table>
+<div class="row"><button class="pri" id="isCheck">Kontrol et</button><span id="isScore" class="score"></span></div>
+
+<div class="canvas" style="min-height:0;margin-top:10px"><svg id="svgIs" width="640" height="210" viewBox="0 0 640 210"></svg></div>
+<p class="muted" style="font-size:14px">Şekil: kavramsal bellek durumu. Üç değişken ve iki ayrı liste nesnesi var. <code>lx is ly</code> → oklar farklı nesneleri gösteriyor (<b>False</b>). <code>lx == ly</code> → okları izleyince değerler eşit (<b>True</b>).</p>
+
+<div class="note warn"><b class="t">Dikkat: küçük tamsayı önbelleği</b>
+CPython, −5 ile 256 arasındaki tamsayıları önceden oluşturup paylaşır. Bu yüzden <code>lx[0] is ly[0]</code> → <b>True</b> olur, yani şekildeki "10'un üç kopyası" aslında tek bir nesnedir. Bu aralığın dışındaki değerler için ayrı nesneler oluşur:
+<pre class="code">&gt;&gt;&gt; a = 257
+&gt;&gt;&gt; b = int(<span class="s">"257"</span>)
+&gt;&gt;&gt; a == b, a <span class="k">is</span> b
+(True, False)
+&gt;&gt;&gt; c = 2**32
+&gt;&gt;&gt; d = int(<span class="s">"4294967296"</span>)
+&gt;&gt;&gt; c == d, c <span class="k">is</span> d
+(True, False)</pre>
+Kitaptaki <code>2**32 is 2**32</code> örneği Python sürümüne göre farklı sonuç verebilir: derleyici aynı satırdaki sabitleri birleştirebilir ve Python 3.8+ sabitlerle <code>is</code> için <code>SyntaxWarning</code> verir. Python 3.13'te bu satır <b>True</b> döndürür. Kural değişmez: <b>değer karşılaştırması için her zaman <code>==</code></b>, kimlik için <code>is</code> (ör. <code>x is None</code>) kullanılır.</div>
+</section>
+
+<!-- ============ 4 İLİŞKİ ============ -->
+<section id="iliski">
+<h2><span class="num">4</span>Konum değil, ilişki</h2>
+<p>Dizide her öğenin bir <b>konumu</b> vardır ve indeksle doğrudan erişilir, tıpkı numaralı evlere adresle gitmek gibi. Bağlı listede bir öğeye ulaşmanın tek yolu zinciri <b>baştan izlemektir</b>. Aradığınız öğeyi konumuyla ("soldaki 5. ev") ya da bir <b>anahtarla</b> ("yeşil kapılı taş ev") tanımlayabilirsiniz.</p>
+<div class="card">
+  <div class="houses" id="houses"></div>
+  <div class="row">
+    <label class="small">Hedef ev (0–11):</label><input type="number" id="houseK" min="0" max="11" value="7" style="width:70px">
+    <button class="pri" id="houseArr">Dizi gibi: adrese atla</button>
+    <button id="houseLL">Liste gibi: baştan say</button>
+    <button id="houseKey">Anahtarla ara: "yeşil kapı"</button>
+  </div>
+  <div class="stats" id="houseStat"></div>
+</div>
+
+<h3>Partideki zincir</h3>
+<p>Kalabalık bir partide Zev'i arıyorsunuz. Kimse yerini bilmiyor, ama her kişi sizi bir sonrakine yönlendiriyor. Zincirde ilerlemeye başladığınızda aradığınızın sonunda orada olup olmayacağını bile bilmezsiniz.</p>
+<div class="party" id="party"></div>
+<div class="row"><button class="pri" id="partyNext">Sıradakine sor ▶</button><button id="partyReset">Baştan</button><span class="stats" id="partyTxt"></span></div>
+<div class="note">Aynı yapı ağda bir mesajın yolunu geri izlerken de görülür: her düğümde "mesaj nereden geldi?" kaydına bakılıp bir önceki düğüme gidilir. Öğeye doğrudan erişilemez, yalnızca <b>öğeler arasındaki ilişkiler</b> izlenebilir.</div>
+</section>
+
+<!-- ============ 5 LAB ============ -->
+<section id="lab">
+<h2><span class="num">5</span>Bağlı liste laboratuvarı</h2>
+<p>Her işlem, ilgili Python kodunun satır satır yürütülmesi olarak canlandırılır. <b>İleri</b> ile adım adım ilerleyin ya da <b>Oynat</b>'a basın. Kırmızı nokta <code>None</code> anlamına gelir. Değişkenler (<code>link</code>, <code>previous</code>…) etiketlerle gösterilir.</p>
+
+<div class="ctl">
+  <span class="mode" id="modeSw"><button data-m="ll" class="on">LinkedList (tek uçlu)</button><button data-m="de">DoubleEndedList (çift uçlu)</button></span>
+  <button id="bNew">Yeni (boş liste)</button>
+  <button id="bSample">Örnek liste</button>
+</div>
+<div class="ctl sep">
+  <label class="small">Veri:</label><input type="text" id="inVal" value="yağ">
+  <label class="small">Hedef anahtar:</label><input type="text" id="inGoal" value="süt">
+</div>
+<div class="ctl">
+  <button class="pri" data-op="insert">insert(veri)</button>
+  <button class="pri" data-op="insertLast">insertLast(veri)</button>
+  <button class="pri" data-op="insertAfter">insertAfter(hedef, veri)</button>
+  <button class="pri" data-op="search">search(hedef)</button>
+  <button class="pri" data-op="delete">delete(hedef)</button>
+  <button class="pri" data-op="deleteFirst">deleteFirst()</button>
+  <button data-op="traverse">traverse()</button>
+  <button data-op="len">len()</button>
+  <button data-op="str">str()</button>
+</div>
+
+<div class="labgrid" style="margin-top:12px">
+  <div>
+    <div class="canvas" id="canvas"><svg id="svgLab" width="900" height="290"></svg></div>
+    <div class="legend">
+      <span><i style="background:var(--blue)"></i>__next</span>
+      <span><i style="background:var(--green)"></i>__first</span>
+      <span><i style="background:var(--orange)"></i>__last</span>
+      <span><i style="background:var(--red);height:8px;width:8px;border-radius:50%"></i>None</span>
+      <span><i style="background:var(--teal)"></i>link</span>
+      <span><i style="background:var(--purple)"></i>previous</span>
+    </div>
+    <div class="stepbar" style="margin-top:10px">
+      <button id="pFirst" title="Başa">⏮</button>
+      <button id="pPrev">◀ Geri</button>
+      <button id="pPlay" class="pri">⏵ Oynat</button>
+      <button id="pNext">İleri ▶</button>
+      <button id="pLast" title="Sona">⏭</button>
+      <span class="count" id="pCount">–</span>
+      <label class="small">Hız</label><input type="range" id="pSpeed" min="200" max="2000" step="100" value="900">
+    </div>
+    <div class="msg" id="labMsg" style="margin-top:10px">Bir işlem seçin. İpucu: önce <b>Örnek liste</b>'ye, sonra <b>delete("süt")</b>'e basıp <code>previous</code> işaretçisinin nasıl ilerlediğini izleyin.</div>
+    <div class="vars" id="labVars"></div>
+    <div class="stats" id="labStats"></div>
+  </div>
+  <div>
+    <div class="codepanel" id="labCode"></div>
+    <div style="margin-top:8px"><b style="font-size:14px">Çıktı</b></div>
+    <div class="console" id="labOut"></div>
+    <div class="note" style="font-size:14px"><b class="t">Deneyin</b>
+      <ol style="margin:4px 0 0 18px;padding:0">
+        <li>Listede olmayan bir anahtarı <code>search</code> edin: <code>link</code> sonunda <code>None</code> olur.</li>
+        <li>İlk öğeyi <code>delete</code> edin: <code>previous</code> bir bağlantıyı değil <b>LinkedList nesnesini</b> gösterir.</li>
+        <li>Tek uçlu modda <code>insertLast</code> yapın, sonra çift uçlu modda tekrarlayın ve adım sayısını karşılaştırın.</li>
+        <li>Çift uçlu modda son öğeyi silin: <code>__last</code> bir geri alınır.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 6 METOTLAR ============ -->
+<section id="metotlar">
+<h2><span class="num">6</span>Temel metotlar</h2>
+
+<h3>Erişim metotları ve kısıtlar</h3>
+<p><code>Link</code> sınıfı veriye <code>getData()</code>/<code>setData()</code>, sonraki bağlantıya <code>getNext()</code>/<code>setNext()</code> ile erişim verir. <code>setNext()</code> bir <b>kısıt</b> uygular: yalnızca bir <code>Link</code> ya da <code>None</code> kabul eder.</p>
+<pre class="code"><span class="k">def</span> setNext(self, link):                  <span class="c"># Link sınıfında</span>
+    <span class="k">if</span> link <span class="k">is</span> None <span class="k">or</span> isinstance(link, Link):
+        self.__next = link
+    <span class="k">else</span>:
+        <span class="k">raise</span> Exception(<span class="s">"Sonraki bağlantı Link ya da None olmalı"</span>)</pre>
+<p><code>LinkedList</code> sınıfında <code>getFirst()</code>/<code>setFirst()</code> yanında iki <b>eşanlamlı</b> metot daha vardır. Bunların neden gerektiği silme işleminde ortaya çıkar:</p>
+<pre class="code"><span class="k">def</span> getNext(self): <span class="k">return</span> self.getFirst()    <span class="c"># LinkedList'in "sonraki"si = ilk bağlantı</span>
+<span class="k">def</span> setNext(self, link): self.setFirst(link)
+<span class="k">def</span> first(self):                              <span class="c"># ilk VERİYİ döndürür (kuyruktaki peek gibi)</span>
+    <span class="k">if</span> self.isEmpty():
+        <span class="k">raise</span> Exception(<span class="s">"Boş listede ilk öğe yok"</span>)
+    <span class="k">return</span> self.getFirst().getData()          <span class="c"># önce Link'e, sonra verisine</span></pre>
+
+<h3>Dolaşma: traverse(), __len__(), __str__()</h3>
+<p>Üçü de aynı iskeleti kullanır. <code>link = self.getFirst()</code> ile başlanır, <code>while link is not None</code> koşuluyla dönülür ve her turda <code>link = link.getNext()</code> yapılır. Koşul <code>isLast()</code> ile değil <code>link</code> ile sınanır, çünkü son bağlantının da işlenmesi gerekir.</p>
+<div class="grid2">
+<div class="card"><b>Örnek:</b> liste <code>[yumurta &gt; süt &gt; un]</code>
+<ul style="margin:6px 0 0 18px;padding:0">
+  <li><code>traverse()</code> → 3 satır yazdırır</li>
+  <li><code>len(liste)</code> → 3 (3 tur, <code>l</code> 0→1→2→3)</li>
+  <li><code>str(liste)</code> → <code>"[yumurta &gt; süt &gt; un]"</code>. Ayırıcı <code>" &gt; "</code> yalnızca ilk bağlantıdan sonra eklenir (<code>len(result) &gt; 1</code> testi).</li>
+</ul></div>
+<div class="card"><b>Not:</b> <code>len()</code> burada her çağrıda listeyi baştan sayar, yani <b>O(N)</b>'dir. 1.000.000 elemanlı listede tek bir <code>len()</code> 1.000.000 adım sürer. Uzunluğu bir öznitelikte tutmak O(1) yapar, ama her ekleme/silmede güncellemeyi gerektirir.
+<div class="row"><button data-try="len">Laboratuvarda dene</button><button data-try="str">str() dene</button></div></div>
+</div>
+
+<h3>insert(): başa ekleme, O(1)</h3>
+<ol>
+  <li>Yeni bağlantı oluşturulur: <code>Link(datum, self.getFirst())</code>. Yeni bağlantının ardından <b>mevcut listenin tamamı</b> gelir.</li>
+  <li><code>self.setFirst(link)</code>: <code>__first</code> yeni bağlantıyı gösterir.</li>
+</ol>
+<p>Sıra önemlidir. Önce <code>__first</code> değiştirilseydi listenin geri kalanına giden tek referans kaybolurdu. Ekleme ve silme yalnızca baştan yapılsaydı yapı bir <b>yığıt</b> gibi davranırdı (son giren ilk çıkar).</p>
+<div class="row"><button data-try="insert">insert("yağ") — laboratuvarda dene</button></div>
+
+<h3>find() ve search(): konum mu, veri mi?</h3>
+<table class="t">
+<tr><th>Metot</th><th>Döndürdüğü</th><th>Ne zaman?</th></tr>
+<tr><td><code>find(goal, key)</code></td><td>Eşleşen <b>Link referansı</b> ya da <code>None</code></td><td>Değişiklik yapılacak <b>konum</b> gerektiğinde (ör. <code>insertAfter</code>)</td></tr>
+<tr><td><code>search(goal, key)</code></td><td>Eşleşen bağlantının <b>verisi</b> ya da <code>None</code></td><td>Yalnızca <b>değer</b> gerektiğinde</td></tr>
+</table>
+<p><b>Neden tamsayı indeks değil?</b> <code>find</code> indeks döndürseydi, o konuma ekleme ya da silme yapacak bir sonraki işlem zinciri <b>yeniden baştan</b> yürümek zorunda kalırdı. Örnek: 10.000 elemanlı listede 8.000. öğeyi bulup arkasına eklemek indeksle 8.000 + 8.000 = 16.000 adım, referansla 8.000 adım sürer.</p>
+<p><code>key</code> parametresi, karmaşık veriden anahtarı çıkaran bir fonksiyondur. Varsayılan <code>identity(x) = x</code>'tir. Kayıtlar için ör. <code>key=lambda r: r[1]</code> kullanılır.</p>
+<div class="row"><button data-try="search">search("süt") dene</button><button data-try="searchMiss">search("çay") — bulunamayan</button><button data-try="insertAfter">insertAfter("yumurta", "yağ") dene</button></div>
+
+<h3>deleteFirst(): baştan silme, O(1)</h3>
+<p>Liste boş değilse: (1) ilk bağlantıyı <code>first</code> değişkeninde sakla (verisine sonra erişebilmek için), (2) <code>setFirst(first.getNext())</code> ile onu zincirden çıkar, (3) verisini döndür. Çıkarılan bağlantının <code>__next</code>'i listenin geri kalanını göstermeye devam eder, ama artık ona <b>listeden</b> ulaşılamaz.</p>
+
+<h3>delete(): neden find() kullanılmaz?</h3>
+<p>Bir bağlantıyı zincirden çıkarmak için <b>ondan önceki</b> bağlantının <code>__next</code>'ini değiştirmek gerekir. <code>find()</code> ise eşleşen bağlantının kendisini döndürür ve tek yönlü listede ondan geriye gidilemez. Bu yüzden <code>delete()</code> bir <code>previous</code> işaretçisi taşır:</p>
+<pre class="code">previous = self                              <span class="c"># bir Link değil, LinkedList'in kendisi!</span>
+<span class="k">while</span> previous.getNext() <span class="k">is not</span> None:
+    link = previous.getNext()
+    <span class="k">if</span> goal == key(link.getData()):
+        previous.setNext(link.getNext())     <span class="c"># hedefin üzerinden atla</span>
+        <span class="k">return</span> link.getData()
+    previous = link</pre>
+<div class="grid2">
+<div class="card"><b>Durum 1: ilk bağlantı siliniyor</b><br>
+<code>previous</code> = LinkedList. <code>previous.getNext()</code> aslında <code>getFirst()</code>'tür. <code>previous.setNext(...)</code> aslında <code>setFirst(...)</code>'tir. Böylece <code>__first</code> güncellenir.
+<div class="row"><button data-try="delFirstKey">delete("yumurta") dene</button></div></div>
+<div class="card"><b>Durum 2: ortadaki/sondaki bağlantı siliniyor</b><br>
+<code>previous</code> bir <code>Link</code>'tir. <code>previous.setNext(...)</code>, o bağlantının <code>__next</code>'ini hedefin ardılına bağlar.
+<div class="row"><button data-try="delMid">delete("un") dene</button></div></div>
+</div>
+<div class="note ok"><b class="t">Çok biçimlilik (polymorphism)</b>Aynı <code>getNext()</code>/<code>setNext()</code> çağrısı, <code>previous</code> bir <code>LinkedList</code> olduğunda <code>__first</code>'i, bir <code>Link</code> olduğunda <code>__next</code>'i işler. Her sınıf işlemi kendi yöntemiyle gerçekleştirir. Bu sayede "ilk bağlantıyı silme" için ayrı bir <code>if</code> dalı yazmaya gerek kalmaz.</div>
+</section>
+
+<!-- ============ 7 ÇİFT UÇLU ============ -->
+<section id="ciftuclu">
+<h2><span class="num">7</span>Çift uçlu listeler</h2>
+<p>Çift uçlu liste, <code>__first</code>'e ek olarak son bağlantıya da referans (<code>__last</code>) tutar. Böylece sona ekleme O(N) yerine <b>O(1)</b> olur. Bu, örneğin bir <b>kuyruk</b> gerçekleştirmek için gereklidir. Bedeli, her ekleme ve silmede <code>__last</code>'ı doğru tutmaktır.</p>
+<div class="chainmini" id="deMini"></div>
+
+<h3>Alt sınıf olarak gerçekleştirme</h3>
+<pre class="code"><span class="k">class</span> DoubleEndedList(LinkedList):          <span class="c"># LinkedList'ten kalıtım</span>
+    <span class="k">def</span> __init__(self):
+        self.__first = None
+        self.__last = None
+    <span class="k">def</span> getFirst(self): <span class="k">return</span> self.__first   <span class="c"># üst sınıftakiyle AYNI metin... ama gerekli!</span>
+    <span class="k">def</span> setFirst(self, link):
+        <span class="k">if</span> link <span class="k">is</span> None <span class="k">or</span> isinstance(link, Link):
+            self.__first = link
+            <span class="k">if</span> link <span class="k">is</span> None <span class="k">or</span> self.getLast() <span class="k">is</span> None:
+                self.__last = link             <span class="c"># boşaldıysa ya da ilk kez dolduysa</span>
+        <span class="k">else</span>:
+            <span class="k">raise</span> Exception(<span class="s">"İlk bağlantı Link ya da None olmalı"</span>)
+    <span class="k">def</span> getLast(self): <span class="k">return</span> self.__last     <span class="c"># setLast() bilinçli olarak YOK</span></pre>
+
+<div class="note py"><b class="t">getFirst() neden yeniden yazıldı? İsim karıştırma (name mangling)</b>
+Python, sınıf içinde <code>__ad</code> biçimindeki adları sınıf adıyla birleştirir:
+<table class="t" style="background:#fff">
+<tr><th>Kodda yazılan</th><th>Hangi sınıfta</th><th>Python'un kullandığı gerçek ad</th></tr>
+<tr><td><code>self.__first</code></td><td>LinkedList</td><td><code>self._LinkedList__first</code></td></tr>
+<tr><td><code>self.__first</code></td><td>DoubleEndedList</td><td><code>self._DoubleEndedList__first</code></td></tr>
+</table>
+Bunlar <b>iki ayrı alandır</b>. <code>getFirst()</code> yeniden tanımlanmasaydı, kalıtımla gelen metot <code>_LinkedList__first</code>'i okurdu. Bu alan <code>DoubleEndedList.__init__</code> içinde hiç oluşturulmadığı için <code>AttributeError</code> oluşurdu. <code>setFirst()</code> da <code>__last</code>'ı doğrudan değil <code>getLast()</code> üzerinden sorgular. Özel alanlara doğrudan başvurmamak, ileride bu sınıftan alt sınıf türetmeyi kolaylaştırır.</div>
+
+<h3>setFirst() hangi durumda __last'ı günceller?</h3>
+<table class="t">
+<tr><th>Durum</th><th>Yeni <code>link</code></th><th><code>getLast()</code></th><th>Sonuç</th></tr>
+<tr><td>Boş listeye ilk <code>insert</code></td><td>Link</td><td>None</td><td><code>__last</code> = yeni bağlantı <span class="pill g">güncellenir</span></td></tr>
+<tr><td>Dolu listeye <code>insert</code></td><td>Link</td><td>Link</td><td><code>__last</code> değişmez</td></tr>
+<tr><td>2+ elemanlı listede <code>deleteFirst</code></td><td>Link</td><td>Link</td><td><code>__last</code> değişmez</td></tr>
+<tr><td>Tek elemanlı listede <code>deleteFirst</code></td><td>None</td><td>Link</td><td><code>__last</code> = None <span class="pill g">güncellenir</span></td></tr>
+</table>
+<p>Bu sayede <code>deleteFirst()</code> metodunun yeniden yazılması gerekmez. Kalıtımla gelen sürüm <code>setFirst()</code>'ü çağırır, <code>__last</code>'ı da <code>setFirst()</code> halleder.</p>
+
+<h3>Değişen diğer metotlar</h3>
+<table class="t">
+<tr><th>Metot</th><th>Ek kural</th></tr>
+<tr><td><code>insertLast(d)</code></td><td>Boşsa <code>insert(d)</code>. Değilse yeni bağlantı <code>__last.setNext(...)</code> ile eklenir, sonra <code>__last</code> ona taşınır. <b>O(1)</b>.</td></tr>
+<tr><td><code>insertAfter(g, d)</code></td><td>Ekleme son bağlantının arkasına yapıldıysa <code>__last</code> yeni bağlantıya ilerletilir.</td></tr>
+<tr><td><code>delete(g)</code></td><td>Silinen bağlantı sonuncuysa, <code>setNext</code>'ten <b>önce</b> <code>__last = previous</code> yapılır. Tek elemanlı listede <code>previous</code> listenin kendisidir. <code>__last</code> bir an listeyi gösterir, ardından <code>setFirst(None)</code> hem <code>__first</code>'i hem <code>__last</code>'ı None yapar.</td></tr>
+</table>
+<div class="row"><button data-try="deInsertLast">Çift uçlu: insertLast dene</button><button data-try="deDelLast">Çift uçlu: son öğeyi sil</button><button data-try="deDelOnly">Tek elemanlı listeyi sil</button></div>
+
+<div class="note warn"><b class="t">Çift uçlu listenin sınırı</b>Sona ekleme O(1)'dir, ama <b>sondan silme hâlâ O(N)</b>'dir. Silmek için sondan bir önceki bağlantının <code>__next</code>'ini değiştirmek gerekir ve ona ulaşmak için baştan yürümek şarttır. <code>second_to_last</code>, <code>third_to_last</code>… gibi alanlar eklemek bu sorunu çözmez. Çözüm, her bağlantının bir öncekini de gösterdiği <b>çift yönlü bağlı listedir</b> (doubly linked list).</div>
+
+<h3>İstemci program: adım adım iz</h3>
+<p>Kayıtlar <code>(sayı, ad)</code> çiftleridir ve anahtar ikinci eleman, yani addır (<code>key=second</code>). Sayılar <code>i*i</code>'dir ve ekleme sırasını gösterir. Program ilk kişiyi başa ekler, diğerlerini hep <b>Raj'ın arkasına</b> ekler.</p>
+<div class="grid2">
+<div>
+<pre class="code" id="cliCode" style="max-height:420px;overflow:auto"></pre>
+</div>
+<div>
+<div class="stepbar"><button id="cPrev">◀ Geri</button><button id="cNext" class="pri">İleri ▶</button><button id="cAll">Tümü</button><button id="cReset">Baştan</button><span class="count" id="cCount"></span></div>
+<div class="msg" id="cMsg" style="margin-top:8px"></div>
+<div style="margin-top:6px"><b style="font-size:14px">dlist</b> <span class="muted" style="font-size:13px">(yeşil çerçeve: __first, turuncu: __last)</span></div>
+<div class="chainmini" id="cChain"></div>
+<div class="console" id="cOut" style="max-height:230px"></div>
+</div>
+</div>
+<div class="note">Sayılar <b>azalan</b> sırada görünür: 25, 16, 9, 4, 1. Her yeni kişi Raj'ın hemen arkasına girdiği için son eklenen en öne yakındır. Liste sıralı değildir, ekleme konumunu <code>insertAfter</code>'a verilen hedef anahtar belirler. <code>(404, 'Tim')</code> hem <code>insertLast</code> hem <code>insert</code> ile eklendiği için listede iki kez bulunur.</div>
+</section>
+
+<!-- ============ 8 VERİMLİLİK ============ -->
+<section id="verim">
+<h2><span class="num">8</span>Bağlı liste verimliliği</h2>
+<p>Değerleri değiştirerek işlem başına yapılan iş miktarını karşılaştırın. "Adım" burada karşılaştırma, kaydırma/kopyalama ya da işaretçi izleme sayısıdır.</p>
+<div class="row">
+  <label class="small">Eleman sayısı N:</label><input type="number" id="effN" value="1000" min="1" max="100000000" style="width:120px">
+  <label class="small">Hedef konum k (0'dan):</label><input type="number" id="effK" value="500" min="0" style="width:100px">
+</div>
+<table class="t" id="effTable"></table>
+<div class="note"><b class="t">Özet</b>
+<ul style="margin:4px 0 0 18px;padding:0">
+  <li>Baştan ekleme/silme: bir ya da iki referans değişir → <b>O(1)</b>.</li>
+  <li>Belirli bir öğeyi bulma, silme ya da yanına ekleme: ortalama N/2 karşılaştırma → <b>O(N)</b>. Dizide de O(N)'dir, ama bağlı listede ekleme/silme sırasında <b>hiçbir öğe kaydırılmaz</b>.</li>
+  <li>İndeksle erişim: dizide <b>O(1)</b>, bağlı listede <b>O(N)</b>. Bağlı listenin zayıf noktası budur.</li>
+</ul></div>
+<div class="note warn"><b class="t">Uygulamada dikkat</b>Yukarıdaki sayılar soyut adım sayılarıdır. Gerçek sürelerde dizi çoğu zaman beklenenden iyi çıkar. Bunun nedeni, öğeleri bellekte yan yana tuttuğu için kaydırmayı tek bir hızlı blok kopyalamayla yapabilmesi ve işlemci önbelleğini iyi kullanmasıdır. Bağlı listede ise her bağlantı belleğin farklı bir yerinde olabilir. Ayrıca her öğe için ek bir referans (64 bit sistemde 8 bayt) ve nesne yükü saklanır.</div>
+
+<h3>Bellek: büyüyebilen dizi vs bağlı liste</h3>
+<p>Bağlı liste tam ihtiyaç kadar bağlantı kullanır. Büyüyebilen dizi ise dolduğunda kapasitesini iki katına çıkarıp tüm öğeleri yeni diziye <b>kopyalar</b>.</p>
+<div class="row"><label class="small">Eklenecek öğe sayısı:</label><input type="number" id="dynN" value="1000" min="1" max="10000000" style="width:120px"><label class="small">Başlangıç kapasitesi:</label><input type="number" id="dynC" value="8" min="1" style="width:80px"></div>
+<div id="dynOut"></div>
+</section>
+
+<!-- ============ 9 SINAV ============ -->
+<section id="sinav">
+<h2><span class="num">9</span>Kendini sına</h2>
+<div class="quiz" id="quiz"></div>
+<div class="row"><span class="score" id="quizScore"></span></div>
+</section>
+
+<section>
+<h2>Sıradaki konu</h2>
+<p>Bölüm şöyle devam eder: <b>Soyut veri tipleri ve nesneler</b> (yığıt ve kuyruğun ADT olarak görülmesi ve bağlı listeyle gerçekleştirilmesi), <b>sıralı listeler</b>, <b>çift yönlü bağlı listeler</b>, <b>dairesel listeler</b> ve <b>yineleyiciler</b>. Çift uçlu listenin "sondan silme O(N)" sorunu çift yönlü listede çözülür.</p>
+</section>
+</main>
+<footer>Bağlı Listeler · Etkileşimli ders notu. Laboratuvardaki kodlar ders kitabındaki <code>Link</code>, <code>LinkedList</code> ve <code>DoubleEndedList</code> metot adlarını ve algoritmalarını izler. Yorumlar Türkçeleştirilmiştir. Tek uçlu <code>insertLast</code> karşılaştırma amacıyla eklenmiştir.</footer>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const fmt = n => Number(n).toLocaleString("tr-TR");
+const SVGNS = "http://www.w3.org/2000/svg";
+
+/* =========================================================
+   1. Giriş demosu: dizi vs bağlı liste başa ekleme
+   ========================================================= */
+(function(){
+  const base = ["A","B","C","D","E"];
+  let arr, ll, shifts, refs, busy=false;
+  function reset(){ arr = base.slice(); ll = base.slice(); shifts=0; refs=0; draw(); }
+  function draw(hlNew, moving){
+    const cap = 8;
+    $("#demoArr").innerHTML = Array.from({length:cap},(_,i)=>{
+      const v = arr[i];
+      const cls = v===undefined ? "empty" : (hlNew && i===0 ? "nw" : (moving && moving.has(i) ? "mv" : ""));
+      return `<div class="${cls}">${v===undefined?"·":esc(v)}</div>`;
+    }).join("");
+    $("#demoLL").innerHTML = `<span class="muted">__first →</span>` + ll.map((v,i)=>`<span class="nd${hlNew&&i===0?" f":""}">${esc(v)}</span><span class="ar">→</span>`).join("") + `<span style="color:var(--red)">None</span>`;
+    $("#demoArrStat").textContent = `Toplam kaydırılan öğe: ${shifts}` + (arr.length>=8 ? " · Dizi DOLU!" : "");
+    $("#demoLLStat").textContent = `Toplam değişen referans: ${refs}`;
+  }
+  $("#demoArrBtn").onclick = async ()=>{
+    if(busy) return;
+    if(arr.length>=8){ $("#demoArrStat").textContent = `Dizi dolu (kapasite 8). Yeni, daha büyük dizi oluşturup ${arr.length} öğeyi kopyalamak gerekir.`; return; }
+    busy=true;
+    const n = arr.length;
+    for(let i=n-1;i>=0;i--){ // sağdan sola kaydır
+      arr[i+1]=arr[i]; shifts++;
+      draw(false,new Set([i+1])); await new Promise(r=>setTimeout(r,220));
+    }
+    arr[0]="X"; draw(true); busy=false;
+  };
+  $("#demoLLBtn").onclick = ()=>{ ll.unshift("X"); refs+=2; draw(true); };
+  $("#demoReset").onclick = reset;
+  reset();
+})();
+
+/* =========================================================
+   2. İki temsil yöntemi şekli
+   ========================================================= */
+(function(){
+  const s = $("#svgMethods");
+  const recs = [["süt","tam yağlı","1","litre"],["yumurta","organik","10","adet"],["un","beyaz","500","gram"]];
+  let h = `<defs>${["#2f6fb0","#2e8b57","#7b4fb3"].map((c,i)=>`<marker id="mm${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("")}</defs>`;
+  h += `<text x="20" y="22" font-size="14" font-weight="700">Yöntem 1: kayıtlar doğrudan bağlı</text>`;
+  // Yöntem 1: dikey kayıtlar
+  recs.forEach((r,i)=>{
+    const x=20, y=40+i*68, w=300;
+    h += `<rect x="${x}" y="${y}" width="${w}" height="40" rx="5" fill="#e5eff9" stroke="#2f6fb0"/>`;
+    r.forEach((f,j)=>{ h += `<text x="${x+8+j*62}" y="${y+25}" font-size="12">${f}</text>`; if(j) h+=`<line x1="${x+j*62}" y1="${y}" x2="${x+j*62}" y2="${y+40}" stroke="#9fb9d4"/>`; });
+    h += `<line x1="${x+250}" y1="${y}" x2="${x+250}" y2="${y+40}" stroke="#2f6fb0"/><text x="${x+258}" y="${y+14}" font-size="9" fill="#5d6670">next</text>`;
+    if(i<2) h += `<path d="M${x+275},${y+26} C${x+340},${y+30} ${x+340},${y+70} ${x+300},${y+80}" fill="none" stroke="#2f6fb0" stroke-width="2" marker-end="url(#mm0)"/>`;
+    else h += `<circle cx="${x+275}" cy="${y+26}" r="5" fill="#c43c3c"/>`;
+  });
+  // Yöntem 2
+  h += `<text x="460" y="22" font-size="14" font-weight="700">Yöntem 2: ayrı, iki alanlı bağlantı kayıtları</text>`;
+  recs.forEach((r,i)=>{
+    const lx=460+i*200, ly=40;
+    h += `<rect x="${lx}" y="${ly}" width="90" height="34" rx="5" fill="#fff" stroke="#2e8b57"/><line x1="${lx+45}" y1="${ly}" x2="${lx+45}" y2="${ly+34}" stroke="#2e8b57"/>`;
+    h += `<text x="${lx+4}" y="${ly+48}" font-size="9" fill="#5d6670">veri</text><text x="${lx+50}" y="${ly+48}" font-size="9" fill="#5d6670">next</text>`;
+    h += `<path d="M${lx+22},${ly+17} L${lx+22},${ly+110}" stroke="#7b4fb3" stroke-width="2" marker-end="url(#mm2)"/>`;
+    if(i<2) h += `<path d="M${lx+67},${ly+17} L${lx+198},${ly+17}" stroke="#2e8b57" stroke-width="2" marker-end="url(#mm1)"/>`;
+    else h += `<circle cx="${lx+67}" cy="${ly+17}" r="5" fill="#c43c3c"/>`;
+    h += `<rect x="${lx-10}" y="${ly+112}" width="170" height="78" rx="5" fill="#f1eaf9" stroke="#7b4fb3"/>`;
+    r.forEach((f,j)=>{ h += `<text x="${lx}" y="${ly+130+j*17}" font-size="12">${["tür","alt tür","miktar","birim"][j]}: ${f}</text>`; });
+  });
+  h += `<text x="460" y="245" font-size="12" fill="#5d6670">Yeşil oklar: sonraki bağlantı · Mor oklar: veri kaydı (aynı kayıt başka bir listede de olabilir)</text>`;
+  s.innerHTML = h;
+})();
+
+/* =========================================================
+   3. increment() tahmini ve is/== tablosu
+   ========================================================= */
+(function(){
+  const opts = ["1 [1]","2 [2]","1 [2]","2 [1]"];
+  const box = $("#incOpts"), fb = $("#incFb");
+  opts.forEach(o=>{
+    const b=document.createElement("button"); b.textContent=o; b.className="mono";
+    b.onclick=()=>{
+      $$("#incOpts button").forEach(x=>{x.classList.remove("right","wrong"); if(x.textContent==="1 [2]") x.classList.add("right");});
+      if(o!=="1 [2]") b.classList.add("wrong");
+      fb.className="fb show "+(o==="1 [2]"?"good":"bad");
+      fb.innerHTML = o==="1 [2]" ? "Doğru! <code>x</code> değişmez, <code>y</code>'nin gösterdiği liste değişir." :
+        "Yanlış. Doğru cevap <code>1 [2]</code>. Sağdaki adımlarla bellekte ne olduğunu izleyin.";
+      step=0; $("#incStep").disabled=false; showStep();
+    };
+    box.appendChild(b);
+  });
+  const steps = [
+    ["x = 1; y = [1]", "x → <b>1</b>", "y → <b>[1]</b> (liste nesnesi L)", "", ""],
+    ["increment(x, y) çağrıldı", "x → <b>1</b>", "y → L = <b>[1]</b>", "a → aynı <b>1</b>", "b → aynı L"],
+    ["a += 1", "x → <b>1</b>", "y → L = <b>[1]</b>", "a → <b>yeni 2</b> (a yeniden bağlandı)", "b → L"],
+    ["b[0] += 1", "x → <b>1</b>", "y → L = <b>[2]</b>", "a → 2", "b → L = <b>[2]</b> (aynı nesne değişti)"],
+    ["Fonksiyondan dönüldü; print(x, y)", "x → <b>1</b>", "y → L = <b>[2]</b>", "<span class='muted'>a, b yok oldu</span>", ""],
+  ];
+  let step=0;
+  function showStep(){
+    const s=steps[step];
+    $("#incMem").innerHTML = `<div style="font-family:var(--mono);font-size:13.5px"><b>${esc(s[0])}</b><table class="t" style="margin-top:6px"><tr><th>Çağıran</th><th>increment()</th></tr><tr><td>${s[1]}</td><td>${s[3]||"–"}</td></tr><tr><td>${s[2]}</td><td>${s[4]||"–"}</td></tr></table></div>` + (step===4?`<div>Çıktı: <code>1 [2]</code></div>`:"");
+    $("#incStepTxt").textContent = `Adım ${step+1}/${steps.length}`;
+    $("#incStep").disabled = step>=steps.length-1;
+  }
+  $("#incStep").onclick=()=>{ if(step<steps.length-1){step++; showStep();} };
+
+  const rows = [
+    ["x is lx", false, "Biri tamsayı, diğeri liste: farklı nesneler."],
+    ["lx is lx", true, "Aynı değişken, aynı ok."],
+    ["lx is ly", false, "İki ayrı liste nesnesi oluşturuldu; oklar farklı yerleri gösteriyor."],
+    ["lx == ly", true, "<code>==</code> okları izler: iki liste de tek elemanlı ve elemanlar eşit (10)."],
+    ["lx[0] is ly[0]", true, "Küçük tamsayı önbelleği: CPython −5…256 arasını tek nesne olarak paylaşır."],
+  ];
+  const t = $("#isTable");
+  rows.forEach((r,i)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML = `<td><code>${esc(r[0])}</code></td><td><label><input type="radio" name="is${i}" value="1"> True</label> &nbsp; <label><input type="radio" name="is${i}" value="0"> False</label></td><td class="muted" id="isEx${i}">?</td>`;
+    t.appendChild(tr);
+  });
+  $("#isCheck").onclick=()=>{
+    let sc=0;
+    rows.forEach((r,i)=>{
+      const v=document.querySelector(`input[name=is${i}]:checked`);
+      const ok = v && (v.value==="1")===r[1];
+      if(ok) sc++;
+      $("#isEx"+i).innerHTML = `<span class="pill ${ok?"g":"r"}">${r[1]?"True":"False"}</span> ${r[2]}`;
+    });
+    $("#isScore").textContent = `${sc} / ${rows.length} doğru`;
+  };
+  // kavramsal bellek şekli
+  const s=$("#svgIs");
+  let h=`<defs><marker id="ia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fb0"/></marker></defs>`;
+  const vars=[["x",30],["lx",100],["ly",170]];
+  vars.forEach(([n,y])=>{ h+=`<rect x="20" y="${y-18}" width="50" height="30" rx="4" fill="#eef1f4" stroke="#9aa6b2"/><text x="45" y="${y+2}" text-anchor="middle" font-family="monospace">${n}</text>`; });
+  h+=`<rect x="200" y="12" width="50" height="30" rx="4" fill="#fff6d6" stroke="#c6a700"/><text x="225" y="32" text-anchor="middle" font-family="monospace">10</text>`;
+  h+=`<path d="M70,27 L198,27" stroke="#2f6fb0" stroke-width="2" marker-end="url(#ia)"/>`;
+  [[100,"lx"],[170,"ly"]].forEach(([y],k)=>{
+    h+=`<rect x="200" y="${y-18}" width="70" height="30" rx="4" fill="#e5eff9" stroke="#2f6fb0"/><text x="210" y="${y+2}" font-size="11" fill="#5d6670">liste</text><circle cx="252" cy="${y-3}" r="4" fill="#2f6fb0"/>`;
+    h+=`<path d="M70,${y-3} L198,${y-3}" stroke="#2f6fb0" stroke-width="2" marker-end="url(#ia)"/>`;
+    h+=`<rect x="380" y="${y-18}" width="50" height="30" rx="4" fill="#fff6d6" stroke="#c6a700"/><text x="405" y="${y+2}" text-anchor="middle" font-family="monospace">10</text>`;
+    h+=`<path d="M256,${y-3} L378,${y-3}" stroke="#2f6fb0" stroke-width="2" marker-end="url(#ia)"/>`;
+  });
+  h+=`<text x="450" y="90" font-size="12" fill="#5d6670">Kitaptaki şekil: üç ayrı 10.</text><text x="450" y="108" font-size="12" fill="#5d6670">CPython'da gerçekte üç ok da</text><text x="450" y="126" font-size="12" fill="#5d6670">tek, paylaşılan 10 nesnesine gider.</text>`;
+  s.innerHTML=h;
+})();
+
+/* =========================================================
+   4. Evler ve parti zinciri
+   ========================================================= */
+(function(){
+  const N=12, green=9;
+  const hs=$("#houses");
+  function draw(vis,hit){ hs.innerHTML = Array.from({length:N},(_,i)=>`<div class="${i===hit?"hit":(vis.has(i)?"vis":"")}"><b>${i}</b>${i===green?"🟩":""}</div>`).join(""); }
+  draw(new Set(),-1);
+  let timer=null;
+  function walk(target, isKey){
+    clearInterval(timer); let i=0; const vis=new Set();
+    timer=setInterval(()=>{
+      vis.add(i); const found = isKey ? i===green : i===target;
+      draw(vis, found?i:-1);
+      $("#houseStat").textContent = `${i+1} ev ziyaret edildi` + (found? ` → bulundu (${i+1} adım).`:"…");
+      if(found || i>=N-1){ clearInterval(timer); }
+      i++;
+    },260);
+  }
+  $("#houseArr").onclick=()=>{ clearInterval(timer); const k=Math.max(0,Math.min(N-1,+$("#houseK").value||0)); draw(new Set(),k); $("#houseStat").textContent=`Adres bilindiği için doğrudan ${k} numaralı eve gidildi: 1 adım (O(1)).`; };
+  $("#houseLL").onclick=()=>walk(Math.max(0,Math.min(N-1,+$("#houseK").value||0)),false);
+  $("#houseKey").onclick=()=>walk(null,true);
+
+  const chain=[["Siz","Zev'i arıyorsunuz."],["Raj","Bilmiyorum, Anna bilebilir."],["Anna","Zev'i Dimitri ile dışarı çıkarken gördüm."],["Dimitri","(telefonda) Zev birkaç dakika önce içeri döndü, Aoife'yi arıyordu."],["Aoife","…ve zincir devam ediyor."]];
+  let pi=0;
+  function pd(){
+    $("#party").innerHTML = chain.map((c,i)=>`<span class="p ${i<=pi?"on":""}">${c[0]}</span>${i<chain.length-1?'<span class="muted">→</span>':""}`).join("") + `<span class="muted">→ Zev?</span>`;
+    $("#partyTxt").textContent = `${chain[pi][0]}: ${chain[pi][1]}  (izlenen bağlantı: ${pi})`;
+    $("#partyNext").disabled = pi>=chain.length-1;
+  }
+  $("#partyNext").onclick=()=>{ if(pi<chain.length-1){pi++;pd();} };
+  $("#partyReset").onclick=()=>{pi=0;pd();};
+  pd();
+})();
+
+/* =========================================================
+   5. LABORATUVAR — model, kod, işlemler, çizim
+   ========================================================= */
+const CODE = {
+insert: [
+ ["sig","def insert(self, datum):"],
+ ["mk", "    link = Link(datum, self.getFirst())   # ardından mevcut liste gelir"],
+ ["set","    self.setFirst(link)                   # __first → yeni bağlantı"]],
+insertLast_ll: [
+ ["sig","def insertLast(self, datum):        # tek uçlu sürüm (karşılaştırma için)"],
+ ["emp","    if self.isEmpty():"],
+ ["ins","        return self.insert(datum)"],
+ ["init","    link = self.getFirst()"],
+ ["loop","    while not link.isLast():        # sona kadar yürü: O(N)"],
+ ["adv","        link = link.getNext()"],
+ ["set","    link.setNext(Link(datum))      # son bağlantının arkasına ekle"]],
+insertLast_de: [
+ ["sig","def insertLast(self, datum):        # DoubleEndedList: O(1)"],
+ ["emp","    if self.isEmpty():               # boş listede son = baş"],
+ ["ins","        return self.insert(datum)"],
+ ["mk", "    link = Link(datum, None)         # yeni son bağlantı"],
+ ["set","    self.__last.setNext(link)        # eski sonun arkasına ekle"],
+ ["last","    self.__last = link               # __last → yeni son"]],
+search: [
+ ["f_sig","def find(self, goal, key=identity):"],
+ ["f_init","    link = self.getFirst()              # ilk bağlantıdan başla"],
+ ["f_loop","    while link is not None:             # listenin sonuna kadar"],
+ ["f_cmp","        if key(link.getData()) == goal:  # anahtar eşleşti mi?"],
+ ["f_ret","            return link                  # Link referansını döndür"],
+ ["f_adv","        link = link.getNext()            # değilse ilerle"],
+ ["f_none","    return None                         # bulunamadı (örtük None)"],
+ ["",""],
+ ["sig","def search(self, goal, key=identity):"],
+ ["call","    link = self.find(goal, key)         # konumu bul"],
+ ["chk","    if link is not None:"],
+ ["ret","        return link.getData()           # referansı çöz → veri"]],
+insertAfter_ll: [
+ ["f_sig","def find(self, goal, key=identity):   # (yardımcı)"],
+ ["f_init","    link = self.getFirst()"],
+ ["f_loop","    while link is not None:"],
+ ["f_cmp","        if key(link.getData()) == goal:"],
+ ["f_ret","            return link"],
+ ["f_adv","        link = link.getNext()"],
+ ["f_none","    return None"],
+ ["",""],
+ ["sig","def insertAfter(self, goal, newDatum, key=identity):"],
+ ["call","    link = self.find(goal, key)         # eşleşen Link"],
+ ["chk","    if link is None:"],
+ ["retF","        return False                    # bulunamadı"],
+ ["mk","    newLink = Link(newDatum, link.getNext())  # ardından kalan liste"],
+ ["set","    link.setNext(newLink)               # eşleşenin arkasına bağla"],
+ ["retT","    return True"]],
+insertAfter_de: [
+ ["f_sig","def find(self, goal, key=identity):   # (yardımcı, kalıtımla)"],
+ ["f_init","    link = self.getFirst()"],
+ ["f_loop","    while link is not None:"],
+ ["f_cmp","        if key(link.getData()) == goal:"],
+ ["f_ret","            return link"],
+ ["f_adv","        link = link.getNext()"],
+ ["f_none","    return None"],
+ ["",""],
+ ["sig","def insertAfter(self, goal, newDatum, key=identity):"],
+ ["call","    link = self.find(goal, key)"],
+ ["chk","    if link is None:"],
+ ["retF","        return False"],
+ ["mk","    newLink = Link(newDatum, link.getNext())"],
+ ["set","    link.setNext(newLink)"],
+ ["lchk","    if link is self.__last:             # sonun arkasına mı eklendi?"],
+ ["last","        self.__last = newLink           # __last ilerler"],
+ ["retT","    return True"]],
+deleteFirst: [
+ ["sig","def deleteFirst(self):"],
+ ["emp","    if self.isEmpty():"],
+ ["raise","        raise Exception('Boş listeden ilk öğe silinemez')"],
+ ["store","    first = self.getFirst()             # ilk Link'i sakla"],
+ ["set","    self.setFirst(first.getNext())      # zincirden çıkar"],
+ ["ret","    return first.getData()              # verisini döndür"]],
+delete_ll: [
+ ["sig","def delete(self, goal, key=identity):"],
+ ["emp","    if self.isEmpty():"],
+ ["raiseE","        raise Exception('Boş listeden silinemez')"],
+ ["prev","    previous = self                     # Link değil, LinkedList!"],
+ ["loop","    while previous.getNext() is not None:"],
+ ["link","        link = previous.getNext()       # previous'tan sonraki"],
+ ["cmp","        if goal == key(link.getData()):"],
+ ["setn","            previous.setNext(link.getNext())  # hedefin üzerinden atla"],
+ ["ret","            return link.getData()"],
+ ["adv","        previous = link                 # previous bir ilerler"],
+ ["raise","    raise Exception('Eşleşen anahtar yok')"]],
+delete_de: [
+ ["sig","def delete(self, goal, key=identity):"],
+ ["emp","    if self.isEmpty():"],
+ ["raiseE","        raise Exception('Boş listeden silinemez')"],
+ ["prev","    previous = self"],
+ ["loop","    while previous.getNext() is not None:"],
+ ["link","        link = previous.getNext()"],
+ ["cmp","        if goal == key(link.getData()):"],
+ ["lchk","            if link is self.__last:     # sonuncu mu siliniyor?"],
+ ["last","                self.__last = previous  # __last bir geri"],
+ ["setn","            previous.setNext(link.getNext())"],
+ ["ret","            return link.getData()"],
+ ["adv","        previous = link"],
+ ["raise","    raise Exception('Eşleşen anahtar yok')"]],
+traverse: [
+ ["sig","def traverse(self, func=print):"],
+ ["init","    link = self.getFirst()"],
+ ["loop","    while link is not None:"],
+ ["body","        func(link.getData())            # fonksiyonu uygula"],
+ ["adv","        link = link.getNext()"]],
+len: [
+ ["sig","def __len__(self):"],
+ ["l0","    l = 0"],
+ ["init","    link = self.getFirst()"],
+ ["loop","    while link is not None:"],
+ ["body","        l += 1                          # bağlantıyı say"],
+ ["adv","        link = link.getNext()"],
+ ["ret","    return l"]],
+str: [
+ ["sig","def __str__(self):"],
+ ["l0","    result = '['"],
+ ["init","    link = self.getFirst()"],
+ ["loop","    while link is not None:"],
+ ["sepc","        if len(result) > 1:             # ilk bağlantıdan sonra"],
+ ["sep","            result += ' > '"],
+ ["body","        result += str(link)"],
+ ["adv","        link = link.getNext()"],
+ ["ret","    return result + ']'"]],
+};
+
+class Model{
+  constructor(de){ this.de=de; this.nodes={}; this.head=null; this.last=null; this.seq=0; this.pos={}; this.cmp=0; this.follow=0; this.out=[]; }
+  newNode(d,next){ const id="n"+(++this.seq); this.nodes[id]={data:d,next:next}; return id; }
+  chain(){ const r=[]; let c=this.head; const seen=new Set(); while(c && !seen.has(c)){ seen.add(c); r.push(c); c=this.nodes[c].next; } return r; }
+  getNextOf(p){ return p==="LL" ? this.head : this.nodes[p].next; }
+  setFirst(v){ this.head=v; if(this.de && (v===null || this.last===null)) this.last=v; }
+  setNextOf(p,v){ if(p==="LL") this.setFirst(v); else this.nodes[p].next=v; }
+  gc(){ const live=new Set(this.chain()); for(const id of Object.keys(this.nodes)) if(!live.has(id)) delete this.nodes[id]; }
+  data(){ return this.chain().map(id=>this.nodes[id].data); }
+}
+function lbl(m,id){ if(id===null||id===undefined) return "None"; if(id==="LL") return "self (liste nesnesi)"; return `"${m.nodes[id].data}"`; }
+
+/* kare (frame) üretimi */
+function snap(m, key, msg, vars={}, opt={}){
+  const chain=m.chain(), over=opt.over||{}; let pos={};
+  if(opt.freeze){ for(const id in m.nodes) if(m.pos[id]) pos[id]={...m.pos[id]}; }
+  else { let c=1; for(const id of chain) if(!over[id]) pos[id]={col:c++,row:0}; }
+  Object.assign(pos,over);
+  let extra=0; for(const id in m.nodes) if(!pos[id]) pos[id]={col:chain.length+1+(extra++),row:1};
+  m.pos=pos;
+  const nodes={}; for(const id in m.nodes) nodes[id]={...m.nodes[id]};
+  return {nodes,pos,head:m.head,last:m.last,de:m.de,key,msg,vars:{...vars},hl:opt.hl||{},kind:opt.kind||"",
+          cmp:m.cmp,follow:m.follow,out:m.out.slice()};
+}
+
+/* --- işlem üreteçleri --- */
+function* walkFind(m, goal){
+  let link=m.head;
+  yield snap(m,"f_init",`find("${goal}"): link = self.getFirst() → ${lbl(m,link)}`,{link});
+  while(link!==null){
+    yield snap(m,"f_loop",`link None değil (${lbl(m,link)}), döngü sürüyor.`,{link});
+    m.cmp++;
+    if(String(m.nodes[link].data)===goal){
+      yield snap(m,"f_cmp",`"${m.nodes[link].data}" == "${goal}" → eşleşti!`,{link},{hl:{[link]:"found"}});
+      yield snap(m,"f_ret",`find, Link referansını döndürüyor (indeks değil).`,{link},{hl:{[link]:"found"}});
+      return link;
+    }
+    yield snap(m,"f_cmp",`"${m.nodes[link].data}" ≠ "${goal}"`,{link},{hl:{[link]:"visit"}});
+    link=m.nodes[link].next; m.follow++;
+    yield snap(m,"f_adv",`link = link.getNext() → ${lbl(m,link)}`,{link});
+  }
+  yield snap(m,"f_loop",`link = None: listenin sonuna gelindi.`,{link:null});
+  yield snap(m,"f_none",`Hiçbir bağlantı "${goal}" anahtarına sahip değil → None.`,{link:null},{kind:"err"});
+  return null;
+}
+function* opInsert(m,d,inner){
+  if(!inner) yield snap(m,"sig",`insert("${d}") çağrıldı.`);
+  const wasEmpty=m.head===null;
+  const id=m.newNode(d,m.head);
+  yield snap(m,"mk",`Yeni Link oluşturuldu: veri = "${d}", __next → ${lbl(m,m.head)}. Henüz listede değil.`,{link:id},{over:{[id]:{col:0,row:1}},hl:{[id]:"new"}});
+  m.setFirst(id);
+  yield snap(m,"set",`setFirst(link): __first artık yeni bağlantıyı gösteriyor.`+(m.de&&wasEmpty?" Liste boştu: setFirst() __last'ı da yeni bağlantıya ayarladı.":""),{link:id},{freeze:true,over:{[id]:{col:0,row:1}},hl:{[id]:"new"}});
+  yield snap(m,null,`Bitti. Çizim yeniden düzenlendi (bellekte ek değişiklik yok). N'den bağımsız 2 referans ataması: O(1).`,{},{kind:"ok"});
+}
+function* opInsertLast(m,d){
+  yield snap(m,"sig",`insertLast("${d}") çağrıldı (${m.de?"çift uçlu":"tek uçlu"} liste).`);
+  yield snap(m,"emp",`Liste boş mu? ${m.head===null?"Evet":"Hayır"}.`);
+  if(m.head===null){ yield snap(m,"ins","Boş listede sona eklemek = başa eklemek → insert()."); yield* opInsert(m,d,true); return; }
+  if(m.de){
+    const id=m.newNode(d,null); const lc=(m.pos[m.last]?m.pos[m.last].col:m.chain().length)+0.6;
+    yield snap(m,"mk",`Yeni son bağlantı oluşturuldu: "${d}", __next = None.`,{link:id},{over:{[id]:{col:lc,row:1}},hl:{[id]:"new"}});
+    m.nodes[m.last].next=id;
+    yield snap(m,"set",`__last'ın gösterdiği bağlantının (${lbl(m,m.last)}) __next'i yeni bağlantıya bağlandı. Hiç yürüme yapılmadı.`,{link:id},{freeze:true,over:{[id]:{col:lc,row:1}},hl:{[id]:"new"}});
+    m.last=id;
+    yield snap(m,"last",`__last → yeni bağlantı.`,{link:id},{freeze:true,over:{[id]:{col:lc,row:1}},hl:{[id]:"new"}});
+    yield snap(m,null,`Bitti. İzlenen bağlantı sayısı: 0 → O(1).`,{},{kind:"ok"});
+  } else {
+    let link=m.head;
+    yield snap(m,"init",`link = ilk bağlantı (${lbl(m,link)}).`,{link});
+    while(true){
+      const isLast=m.nodes[link].next===null;
+      yield snap(m,"loop",`link.isLast()? ${isLast?"Evet → döngü biter.":"Hayır → ilerle."}`,{link},{hl:{[link]:"visit"}});
+      if(isLast) break;
+      link=m.nodes[link].next; m.follow++;
+      yield snap(m,"adv",`link → ${lbl(m,link)}`,{link});
+    }
+    const id=m.newNode(d,null); m.nodes[link].next=id;
+    yield snap(m,"set",`Son bağlantının (${lbl(m,link)}) arkasına "${d}" eklendi.`,{link},{hl:{[id]:"new"}});
+    yield snap(m,null,`Bitti. Sona ulaşmak için ${m.follow} bağlantı izlendi → O(N). Çift uçlu modda bu sayı 0 olur.`,{},{kind:"ok"});
+  }
+}
+function* opSearch(m,goal){
+  yield snap(m,"sig",`search("${goal}") çağrıldı.`);
+  yield snap(m,"call",`Önce find() ile konum aranır.`);
+  const link = yield* walkFind(m,goal);
+  yield snap(m,"chk",`find sonucu: ${link?lbl(m,link)+" bağlantısı":"None"}.`,{link},{hl:link?{[link]:"found"}:{}});
+  if(link){ m.out.push(`search("${goal}") → '${m.nodes[link].data}'`); yield snap(m,"ret",`Referans çözüldü → veri '${m.nodes[link].data}' döndürüldü.`,{link},{kind:"ok",hl:{[link]:"found"}}); }
+  else { m.out.push(`search("${goal}") → None`); yield snap(m,null,`search de None döndürür.`,{},{kind:"err"}); }
+}
+function* opInsertAfter(m,goal,d){
+  yield snap(m,"sig",`insertAfter("${goal}", "${d}") çağrıldı.`);
+  yield snap(m,"call",`find("${goal}") ile eşleşen bağlantı aranıyor.`);
+  const link = yield* walkFind(m,goal);
+  yield snap(m,"chk",`link ${link?"bulundu":"None"}.`,{link},{hl:link?{[link]:"found"}:{}});
+  if(!link){ m.out.push(`insertAfter("${goal}", "${d}") → False`); yield snap(m,"retF","Hedef yok → False döndürüldü, liste değişmedi.",{},{kind:"err"}); return; }
+  const col=(m.pos[link]?m.pos[link].col:1)+0.5;
+  const nl=m.newNode(d,m.nodes[link].next);
+  yield snap(m,"mk",`newLink oluşturuldu: "${d}", __next → ${lbl(m,m.nodes[link].next)} (eşleşen bağlantıdan sonra kalan liste).`,{link,newLink:nl},{over:{[nl]:{col,row:1}},hl:{[link]:"found",[nl]:"new"}});
+  m.nodes[link].next=nl;
+  yield snap(m,"set",`link.setNext(newLink): ${lbl(m,link)} artık "${d}"yi gösteriyor.`,{link,newLink:nl},{freeze:true,over:{[nl]:{col,row:1}},hl:{[link]:"found",[nl]:"new"}});
+  if(m.de){
+    const wasLast = m.last===link;
+    yield snap(m,"lchk",`link, __last ile aynı mı? ${wasLast?"Evet.":"Hayır, __last değişmez."}`,{link,newLink:nl},{freeze:true,over:{[nl]:{col,row:1}}});
+    if(wasLast){ m.last=nl; yield snap(m,"last",`__last → newLink.`,{link,newLink:nl},{freeze:true,over:{[nl]:{col,row:1}}}); }
+  }
+  m.out.push(`insertAfter("${goal}", "${d}") → True`);
+  yield snap(m,"retT",`True döndürüldü. Arama ${m.cmp} karşılaştırma, ekleme 2 referans ataması.`,{},{kind:"ok"});
+}
+function* opDeleteFirst(m){
+  yield snap(m,"sig",`deleteFirst() çağrıldı.`);
+  yield snap(m,"emp",`Liste boş mu? ${m.head===null?"Evet":"Hayır"}.`);
+  if(m.head===null){ yield snap(m,"raise","Exception: boş listeden silinemez.",{},{kind:"err"}); return; }
+  const first=m.head;
+  yield snap(m,"store",`first = ${lbl(m,first)} (verisine sonra erişebilmek için saklandı).`,{first},{hl:{[first]:"del"}});
+  const c=m.pos[first]?m.pos[first].col:1;
+  const before=m.last;
+  m.setFirst(m.nodes[first].next);
+  yield snap(m,"set",`setFirst(first.getNext()): __first → ${lbl(m,m.head)}. ${lbl(m,first)} zincirden koptu (kendi __next'i hâlâ listeyi gösterse de).`+(m.de&&before!==m.last?" Liste boşaldı: setFirst() __last'ı da None yaptı.":""),{first},{freeze:true,over:{[first]:{col:c,row:1}},hl:{[first]:"del"}});
+  const d=m.nodes[first].data; m.gc(); m.out.push(`deleteFirst() → '${d}'`);
+  yield snap(m,"ret",`'${d}' döndürüldü. O(1).`,{},{kind:"ok"});
+}
+function* opDelete(m,goal){
+  yield snap(m,"sig",`delete("${goal}") çağrıldı.`);
+  yield snap(m,"emp",`Liste boş mu? ${m.head===null?"Evet":"Hayır"}.`);
+  if(m.head===null){ yield snap(m,"raiseE","Exception: boş listeden silinemez.",{},{kind:"err"}); return; }
+  let previous="LL";
+  yield snap(m,"prev",`previous = self → bir Link değil, liste nesnesinin kendisi. Böylece ilk bağlantı da diğerleri gibi silinebilir.`,{previous});
+  while(true){
+    const nx=m.getNextOf(previous);
+    yield snap(m,"loop",`previous.getNext() → ${lbl(m,nx)}`+(previous==="LL"?"  (liste nesnesinde getNext() = getFirst())":""),{previous,link:undefined});
+    if(nx===null) break;
+    const link=nx; m.follow++;
+    yield snap(m,"link",`link = ${lbl(m,link)}`,{previous,link});
+    m.cmp++;
+    if(String(m.nodes[link].data)===goal){
+      yield snap(m,"cmp",`"${goal}" == "${m.nodes[link].data}" → eşleşti. previous, silinecek bağlantıdan hemen önceki konumda.`,{previous,link},{hl:{[link]:"del"}});
+      if(m.de){
+        const isL=m.last===link;
+        yield snap(m,"lchk",`link, __last mi? ${isL?"Evet.":"Hayır."}`,{previous,link},{hl:{[link]:"del"}});
+        if(isL){ m.last=previous; yield snap(m,"last",`__last = previous → ${previous==="LL"?"geçici olarak liste nesnesinin kendisi (birazdan setFirst(None) düzeltecek)":lbl(m,previous)}.`,{previous,link},{hl:{[link]:"del"}}); }
+      }
+      const c=m.pos[link]?m.pos[link].col:1;
+      m.setNextOf(previous,m.nodes[link].next);
+      const how = previous==="LL" ? `previous liste nesnesi olduğu için setNext() aslında setFirst() çağırdı → __first = ${lbl(m,m.head)}.` : `${lbl(m,previous)}.__next = ${lbl(m,m.nodes[link].next)}: hedefin üzerinden atlandı.`;
+      yield snap(m,"setn",how+(m.de&&previous==="LL"&&m.head===null?" setFirst(None), __last'ı da None yaptı.":""),{previous,link},{freeze:true,over:{[link]:{col:c,row:1}},hl:{[link]:"del"}});
+      const d=m.nodes[link].data; m.gc(); m.out.push(`delete("${goal}") → '${d}'`);
+      yield snap(m,"ret",`'${d}' döndürüldü. ${m.cmp} karşılaştırma yapıldı.`,{},{kind:"ok"});
+      return;
+    }
+    yield snap(m,"cmp",`"${m.nodes[link].data}" ≠ "${goal}"`,{previous,link},{hl:{[link]:"visit"}});
+    previous=link;
+    yield snap(m,"adv",`previous = link → ${lbl(m,previous)}`,{previous});
+  }
+  m.out.push(`delete("${goal}") → Exception`);
+  yield snap(m,"raise",`Liste bitti, "${goal}" yok → Exception fırlatıldı.`,{},{kind:"err"});
+}
+function* opTraverse(m,mode){
+  const name={traverse:"traverse()",len:"len(liste)",str:"str(liste)"}[mode];
+  yield snap(m,"sig",`${name} çağrıldı.`);
+  let l=0, result="[";
+  if(mode!=="traverse") yield snap(m,"l0", mode==="len"?"l = 0":"result = '['",{},{});
+  let link=m.head;
+  yield snap(m,"init",`link = ${lbl(m,link)}`,{link});
+  while(link!==null){
+    yield snap(m,"loop",`link None değil.`,{link},{hl:{[link]:"visit"}});
+    const d=m.nodes[link].data;
+    if(mode==="traverse"){ m.out.push(String(d)); yield snap(m,"body",`print('${d}')`,{link},{hl:{[link]:"visit"}}); }
+    else if(mode==="len"){ l++; yield snap(m,"body",`l = ${l}`,{link},{hl:{[link]:"visit"}}); }
+    else {
+      yield snap(m,"sepc",`len(result) = ${result.length} → ${result.length>1?"ayırıcı eklenecek":"ilk bağlantı, ayırıcı yok"}`,{link},{hl:{[link]:"visit"}});
+      if(result.length>1){ result+=" > "; yield snap(m,"sep",`result = '${result}'`,{link},{hl:{[link]:"visit"}}); }
+      result+=String(d); yield snap(m,"body",`result = '${result}'`,{link},{hl:{[link]:"visit"}});
+    }
+    link=m.nodes[link].next; m.follow++;
+    yield snap(m,"adv",`link → ${lbl(m,link)}`,{link});
+  }
+  if(mode==="len"){ m.out.push(`len(liste) → ${l}`); yield snap(m,"ret",`${l} döndürüldü (${l} tur → O(N)).`,{},{kind:"ok"}); }
+  else if(mode==="str"){ m.out.push(`str(liste) → '${result}]'`); yield snap(m,"ret",`'${result}]' döndürüldü.`,{},{kind:"ok"}); }
+  else yield snap(m,null,`Dolaşma bitti: ${m.chain().length} öğe yazdırıldı.`,{},{kind:"ok"});
+}
+
+/* --- durum ve oynatıcı --- */
+const LAB={ m:null, frames:[], i:0, code:"insert", timer:null };
+function codeFor(op,de){
+  if(op==="insertLast") return de?"insertLast_de":"insertLast_ll";
+  if(op==="insertAfter") return de?"insertAfter_de":"insertAfter_ll";
+  if(op==="delete") return de?"delete_de":"delete_ll";
+  return op;
+}
+function freshModel(de, data){ const m=new Model(de); for(let i=data.length-1;i>=0;i--){ const id=m.newNode(data[i],m.head); m.setFirst(id);} return m; }
+function setModel(m){ LAB.m=m; stop(); LAB.frames=[snap(m,null,"Liste hazır. Bir işlem seçin.",{})]; LAB.i=0; renderCode(); renderFrame(); }
+function runOp(op){
+  const m=LAB.m; if(!m) return;
+  const v=$("#inVal").value.trim()||"yeni", g=$("#inGoal").value.trim();
+  if(["insert","insertLast","insertAfter"].includes(op) && m.chain().length>=9){ $("#labMsg").className="msg err"; $("#labMsg").textContent="Görsellik için en fazla 9 bağlantı. Önce bir öğe silin."; return; }
+  m.cmp=0; m.follow=0; m.out=[];
+  const gen = {insert:()=>opInsert(m,v),insertLast:()=>opInsertLast(m,v),insertAfter:()=>opInsertAfter(m,g,v),search:()=>opSearch(m,g),
+    delete:()=>opDelete(m,g),deleteFirst:()=>opDeleteFirst(m),traverse:()=>opTraverse(m,"traverse"),len:()=>opTraverse(m,"len"),str:()=>opTraverse(m,"str")}[op]();
+  stop();
+  LAB.frames=[...gen]; LAB.i=0; LAB.code=codeFor(op,m.de);
+  renderCode(); renderFrame();
+  play();
+}
+function renderCode(){
+  const lines=CODE[LAB.code]||[];
+  $("#labCode").innerHTML = lines.map(([k,t],i)=>`<div data-k="${k}"><span class="ln">${t?i+1:""}</span>${esc(t)}</div>`).join("");
+}
+function renderFrame(){
+  const f=LAB.frames[LAB.i]; if(!f) return;
+  $$("#labCode div").forEach(d=>d.classList.toggle("hl", !!f.key && d.dataset.k===f.key));
+  const hl=document.querySelector("#labCode div.hl"); if(hl){ const p=$("#labCode"); const top=hl.offsetTop-p.offsetTop; if(top<p.scrollTop||top>p.scrollTop+p.clientHeight-30) p.scrollTop=top-60; }
+  const msg=$("#labMsg"); msg.className="msg"+(f.kind?" "+f.kind:""); msg.innerHTML=esc(f.msg);
+  const vs=Object.entries(f.vars).filter(([k,v])=>v!==undefined);
+  $("#labVars").innerHTML = vs.map(([k,v])=>`<span style="border-left:3px solid ${VARC[k]||"#888"}">${k} = ${v===null?"None":(v==="LL"?"self":`Link("${esc(f.nodes[v]?f.nodes[v].data:"?")}")`)}</span>`).join("");
+  $("#labStats").textContent = `Karşılaştırma: ${f.cmp} · İzlenen bağlantı (getNext): ${f.follow} · Listedeki öğe: ${chainOf(f).length}`;
+  $("#labOut").textContent = f.out.join("\n");
+  $("#pCount").textContent = `Adım ${LAB.i+1} / ${LAB.frames.length}`;
+  $("#pPrev").disabled=$("#pFirst").disabled=LAB.i===0; $("#pNext").disabled=$("#pLast").disabled=LAB.i>=LAB.frames.length-1;
+  drawLab(f);
+}
+function chainOf(f){ const r=[]; let c=f.head; const s=new Set(); while(c&&f.nodes[c]&&!s.has(c)){s.add(c);r.push(c);c=f.nodes[c].next;} return r; }
+function play(){ stop(); if(LAB.i>=LAB.frames.length-1) return; $("#pPlay").textContent="⏸ Duraklat";
+  LAB.timer=setInterval(()=>{ if(LAB.i<LAB.frames.length-1){LAB.i++;renderFrame();} if(LAB.i>=LAB.frames.length-1) stop(); }, +$("#pSpeed").max + +$("#pSpeed").min - +$("#pSpeed").value); }
+function stop(){ if(LAB.timer){clearInterval(LAB.timer);LAB.timer=null;} $("#pPlay").textContent="⏵ Oynat"; }
+$("#pPlay").onclick=()=>{ LAB.timer?stop():play(); };
+$("#pNext").onclick=()=>{ stop(); if(LAB.i<LAB.frames.length-1){LAB.i++;renderFrame();} };
+$("#pPrev").onclick=()=>{ stop(); if(LAB.i>0){LAB.i--;renderFrame();} };
+$("#pFirst").onclick=()=>{ stop(); LAB.i=0; renderFrame(); };
+$("#pLast").onclick=()=>{ stop(); LAB.i=LAB.frames.length-1; renderFrame(); };
+$("#pSpeed").oninput=()=>{ if(LAB.timer){play();} };
+$$("[data-op]").forEach(b=>b.onclick=()=>runOp(b.dataset.op));
+const SAMPLE=["yumurta","süt","un"];
+$("#bNew").onclick=()=>setModel(new Model(LAB.m?LAB.m.de:false));
+$("#bSample").onclick=()=>setModel(freshModel(LAB.m?LAB.m.de:false,SAMPLE));
+$$("#modeSw button").forEach(b=>b.onclick=()=>{ setMode(b.dataset.m==="de"); });
+function setMode(de){
+  $$("#modeSw button").forEach(x=>x.classList.toggle("on",(x.dataset.m==="de")===de));
+  const data = LAB.m ? LAB.m.data() : SAMPLE;
+  setModel(freshModel(de,data));
+}
+
+/* --- SVG çizimi --- */
+const VARC={link:"#13878a",previous:"#7b4fb3",first:"#c43c3c",newLink:"#2e8b57"};
+const NW=118, NH=44, ROW=[70,200];
+const X = col => col<=0 ? 20 + col*0 : 175 + (col-1)*160;
+function bez(p,q){ const dx=q.x-p.x; const k=Math.max(45,Math.abs(dx)*0.4); return `M${p.x},${p.y} C${p.x+k},${p.y} ${q.x-k},${q.y} ${q.x},${q.y}`; }
+function drawLab(f){
+  const svg=$("#svgLab");
+  let maxCol=1; for(const id in f.pos) maxCol=Math.max(maxCol,f.pos[id].col);
+  const W=Math.max(700, X(maxCol)+NW+60), H=290;
+  svg.setAttribute("width",W); svg.setAttribute("height",H); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const colors={next:"#2f6fb0",first:"#2e8b57",last:"#d9822b"};
+  let h=`<defs>${Object.entries(colors).map(([k,c])=>`<marker id="mk_${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("")}</defs>`;
+  // Liste nesnesi kutusu
+  const LLx=20, LLy=ROW[0]-10, LLh=f.de?86:58;
+  h+=`<rect x="${LLx}" y="${LLy}" width="120" height="${LLh}" rx="6" fill="#f4f6f8" stroke="#55606b" stroke-width="1.5"/>`;
+  h+=`<text x="${LLx+60}" y="${LLy+16}" text-anchor="middle" font-size="11" font-weight="700" fill="#33404d">${f.de?"DoubleEndedList":"LinkedList"}</text>`;
+  const fy=LLy+36, ly=LLy+64;
+  h+=`<text x="${LLx+8}" y="${fy+4}" font-size="12" font-family="monospace" fill="#2e8b57">__first</text>`;
+  if(f.de) h+=`<text x="${LLx+8}" y="${ly+4}" font-size="12" font-family="monospace" fill="#a85f14">__last</text>`;
+  const anchorIn = id => ({x:X(f.pos[id].col), y:ROW[f.pos[id].row]+NH/2});
+  // __first
+  if(f.head===null) h+=`<circle cx="${LLx+104}" cy="${fy}" r="5" fill="#c43c3c"/>`;
+  else h+=`<path d="${bez({x:LLx+104,y:fy},anchorIn(f.head))}" fill="none" stroke="${colors.first}" stroke-width="2.2" marker-end="url(#mk_first)"/><circle cx="${LLx+104}" cy="${fy}" r="3" fill="${colors.first}"/>`;
+  if(f.de){
+    if(f.last===null) h+=`<circle cx="${LLx+104}" cy="${ly}" r="5" fill="#c43c3c"/>`;
+    else if(f.last==="LL") h+=`<path d="M${LLx+104},${ly} C${LLx+160},${ly+40} ${LLx+40},${LLy+LLh+40} ${LLx+40},${LLy+LLh}" fill="none" stroke="${colors.last}" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#mk_last)"/>`;
+    else { const q=anchorIn(f.last); q.y+=8; h+=`<path d="${bez({x:LLx+104,y:ly},{x:q.x+NW/2,y:ROW[f.pos[f.last].row]+NH})}" fill="none" stroke="${colors.last}" stroke-width="2" stroke-dasharray="6 3" marker-end="url(#mk_last)"/><circle cx="${LLx+104}" cy="${ly}" r="3" fill="${colors.last}"/>`; }
+  }
+  // düğümler
+  const fills={new:"#e3f4ea",found:"#d8f0d0",visit:"#fff1c9",del:"#fbe0e0"};
+  const strokes={new:"#2e8b57",found:"#2e8b57",visit:"#c69a00",del:"#c43c3c"};
+  for(const id in f.nodes){
+    const p=f.pos[id]; const x=X(p.col), y=ROW[p.row]; const hl=f.hl[id];
+    const label=String(f.nodes[id].data); const t=label.length>10?label.slice(0,9)+"…":label;
+    h+=`<rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="6" fill="${hl?fills[hl]:"#e5eff9"}" stroke="${hl?strokes[hl]:"#2f6fb0"}" stroke-width="${hl?2.4:1.5}"/>`;
+    h+=`<line x1="${x+NW-34}" y1="${y}" x2="${x+NW-34}" y2="${y+NH}" stroke="#2f6fb0"/>`;
+    h+=`<text x="${x+(NW-34)/2}" y="${y+27}" text-anchor="middle" font-size="14" font-family="monospace">${esc(t)}</text>`;
+    h+=`<text x="${x+NW-17}" y="${y+NH+12}" text-anchor="middle" font-size="9" fill="#7a8591">__next</text>`;
+  }
+  // next okları
+  for(const id in f.nodes){
+    const p=f.pos[id]; const sx=X(p.col)+NW-17, sy=ROW[p.row]+NH/2; const nx=f.nodes[id].next;
+    if(nx===null || !f.pos[nx]) h+=`<circle cx="${sx}" cy="${sy}" r="5" fill="#c43c3c"/>`;
+    else h+=`<circle cx="${sx}" cy="${sy}" r="3" fill="${colors.next}"/><path d="${bez({x:sx,y:sy},anchorIn(nx))}" fill="none" stroke="${colors.next}" stroke-width="2" marker-end="url(#mk_next)"/>`;
+  }
+  // değişken etiketleri
+  const groups={};
+  for(const [k,v] of Object.entries(f.vars)){ if(v===undefined||v===null) continue; (groups[v]=groups[v]||[]).push(k); }
+  for(const [tgt,names] of Object.entries(groups)){
+    names.forEach((n,i)=>{
+      let x,y,below=false;
+      if(tgt==="LL"){ x=LLx+20; y=LLy-14-i*20; }
+      else if(f.pos[tgt]){ const p=f.pos[tgt]; x=X(p.col)+8; if(p.row===0){ y=ROW[0]-16-i*20; } else { y=ROW[1]+NH+30+i*20; below=true; } }
+      else return;
+      const c=VARC[n]||"#555"; const w=n.length*8+14;
+      h+=`<rect x="${x}" y="${y-13}" width="${w}" height="18" rx="9" fill="${c}"/><text x="${x+w/2}" y="${y}" text-anchor="middle" font-size="11.5" fill="#fff" font-family="monospace">${n}</text>`;
+      if(i===0) h+= below ? `<line x1="${x+12}" y1="${y-13}" x2="${x+12}" y2="${ROW[1]+NH+2}" stroke="${c}" stroke-width="2"/>` : `<line x1="${x+12}" y1="${y+5}" x2="${x+12}" y2="${(tgt==="LL"?LLy:ROW[0])-2}" stroke="${c}" stroke-width="2"/>`;
+    });
+  }
+  if(Object.keys(f.nodes).length===0) h+=`<text x="180" y="${ROW[0]+28}" font-size="14" fill="#7a8591">Boş liste: __first = None</text>`;
+  svg.innerHTML=h;
+}
+
+/* laboratuvara yönlendiren düğmeler */
+const TRY={
+  len:()=>{setMode(false); setModel(freshModel(false,SAMPLE)); runOp("len");},
+  str:()=>{setMode(false); setModel(freshModel(false,SAMPLE)); runOp("str");},
+  insert:()=>{setMode(false); setModel(freshModel(false,SAMPLE)); $("#inVal").value="yağ"; runOp("insert");},
+  search:()=>{setMode(false); setModel(freshModel(false,SAMPLE)); $("#inGoal").value="süt"; runOp("search");},
+  searchMiss:()=>{setMode(false); setModel(freshModel(false,SAMPLE)); $("#inGoal").value="çay"; runOp("search");},
+  insertAfter:()=>{setMode(false); setModel(freshModel(false,SAMPLE)); $("#inGoal").value="yumurta"; $("#inVal").value="yağ"; runOp("insertAfter");},
+  delFirstKey:()=>{setMode(false); setModel(freshModel(false,SAMPLE)); $("#inGoal").value="yumurta"; runOp("delete");},
+  delMid:()=>{setMode(false); setModel(freshModel(false,SAMPLE)); $("#inGoal").value="un"; runOp("delete");},
+  deInsertLast:()=>{setMode(true); setModel(freshModel(true,SAMPLE)); $("#inVal").value="yağ"; runOp("insertLast");},
+  deDelLast:()=>{setMode(true); setModel(freshModel(true,SAMPLE)); $("#inGoal").value="un"; runOp("delete");},
+  deDelOnly:()=>{setMode(true); setModel(freshModel(true,["süt"])); $("#inGoal").value="süt"; runOp("delete");},
+};
+$$("[data-try]").forEach(b=>b.onclick=()=>{ TRY[b.dataset.try](); $("#lab").scrollIntoView({behavior:"smooth"}); });
+
+setModel(freshModel(false,SAMPLE));
+
+/* =========================================================
+   7. Gerçek (görsel olmayan) Python benzeri sınıflar — istemci izi
+   ========================================================= */
+class JLink{ constructor(d,n=null){this.data=d;this.next=n;} }
+class JLinkedList{
+  constructor(){ this._first=null; }
+  getFirst(){return this._first;} setFirst(l){this._first=l;}
+  getNext(){return this.getFirst();} setNext(l){this.setFirst(l);}
+  isEmpty(){return this.getFirst()===null;}
+  first(){ if(this.isEmpty()) throw new Error("No first item in empty list"); return this.getFirst().data; }
+  len(){ let l=0,k=this.getFirst(); while(k){l++;k=k.next;} return l; }
+  items(){ const r=[]; let k=this.getFirst(); while(k){r.push(k.data);k=k.next;} return r; }
+  str(){ return "["+this.items().map(pyrepr).join(" > ")+"]"; }
+  insert(d){ this.setFirst(new JLink(d,this.getFirst())); }
+  find(g,key){ let k=this.getFirst(); while(k){ if(key(k.data)===g) return k; k=k.next;} return null; }
+  insertAfter(g,d,key){ const k=this.find(g,key); if(!k) return false; const n=new JLink(d,k.next); k.next=n; return true; }
+  deleteFirst(){ if(this.isEmpty()) throw new Error("Cannot delete first of empty list"); const f=this.getFirst(); this.setFirst(f.next); return f.data; }
+  delete(g,key){ if(this.isEmpty()) throw new Error("Cannot delete from empty linked list"); let p=this;
+    while(p.getNext()!==null){ const k=p.getNext(); if(g===key(k.data)){ p.setNext(k.next); return k.data;} p=k; } throw new Error("No item with matching key found in list"); }
+}
+// JLink'e getNext/setNext ekle (çok biçimlilik için)
+JLink.prototype.getNext=function(){return this.next;}; JLink.prototype.setNext=function(l){this.next=l;};
+class JDouble extends JLinkedList{
+  constructor(){ super(); this._last=null; }
+  setFirst(l){ this._first=l; if(l===null || this.getLast()===null) this._last=l; }
+  getLast(){return this._last;}
+  last(){ if(this.isEmpty()) throw new Error("No last element in empty list"); return this._last.data; }
+  insertLast(d){ if(this.isEmpty()) return this.insert(d); const k=new JLink(d,null); this._last.next=k; this._last=k; }
+  insertAfter(g,d,key){ const k=this.find(g,key); if(!k) return false; const n=new JLink(d,k.next); k.next=n; if(k===this._last) this._last=n; return true; }
+  delete(g,key){ if(this.isEmpty()) throw new Error("Cannot delete from empty linked list"); let p=this;
+    while(p.getNext()!==null){ const k=p.getNext(); if(g===key(k.data)){ if(k===this._last) this._last=p; p.setNext(k.next); return k.data;} p=k; } throw new Error("No item with matching key found in list"); }
+}
+function pyrepr(x){ if(Array.isArray(x)) return "("+x.map(pyrepr).join(", ")+")"; if(typeof x==="string") return `'${x}'`; if(typeof x==="boolean") return x?"True":"False"; return String(x); }
+function pyprint(...a){ return a.map(v=>typeof v==="string"?v:pyrepr(v)).join(" "); }
+
+const CLI_SRC = [
+ "from DoubleEndedList import *",
+ "def second(x): return x[1]",
+ "dlist = DoubleEndedList()",
+ "print('Initial list has', len(dlist), 'element(s) and empty =',",
+ "      dlist.isEmpty())",
+ "after = None",
+ "people = ['Raj', 'Amir', 'Adi', 'Don', 'Ken', 'Ivan']",
+ "for i, person in enumerate(people):",
+ "    if after:",
+ "        dlist.insertAfter(after, (i * i, person), key=second)",
+ "    else:",
+ "        dlist.insert((i * i, person))",
+ "        after = person",
+ "print('After inserting', len(dlist) - 1,",
+ "      'persons into the linked list after,', after, 'it contains:')",
+ "dlist.traverse()",
+ "print('First:', dlist.first(), 'and Last:', dlist.last())",
+ "next = (404, 'Tim')",
+ "dlist.insertLast(next)",
+ "print('After inserting', next, 'at the end, ...', dlist)",
+ "dlist.insert(next)",
+ "print('After inserting', next, 'at the front, ...', dlist)",
+ "print('Deleting the first item returns', dlist.deleteFirst(), ...)",
+ "print('Deleting the last item returns',",
+ "      dlist.delete(second(dlist.last()), key=second), ...)",
+ "print('Removing some items from the linked list by key:')",
+ "for person in people[0:5:2]:            # Raj, Adi, Ken",
+ "    dlist.delete(person, key=second)",
+ "    print('After deleting', person, 'the list is', dlist)",
+ "    if not dlist.isEmpty():",
+ "        print('The last item is', dlist.last())",
+ "print('Removing remaining items from the front of the linked list:')",
+ "while not dlist.isEmpty():",
+ "    print('After deleting', dlist.deleteFirst(), 'the list is', dlist)",
+ "    if not dlist.isEmpty():",
+ "        print('The last item is', dlist.last())",
+];
+function buildClientSteps(){
+  const steps=[]; const second=x=>x[1];
+  const dl=new JDouble(); const out=[];
+  const S=(lines,msg,o)=>{ if(o) out.push(...o.split("\n")); steps.push({lines,msg,out:out.slice(),items:dl.items(),first:dl.isEmpty()?null:0,lastData:dl.isEmpty()?null:dl.getLast().data}); };
+  S([2,3,4],"Boş çift uçlu liste oluşturuldu.",pyprint("Initial list has",dl.len(),"element(s) and empty =",dl.isEmpty()));
+  let after=null; const people=["Raj","Amir","Adi","Don","Ken","Ivan"];
+  people.forEach((p,i)=>{
+    if(after){ dl.insertAfter(after,[i*i,p],second); S([8,9],`i=${i}: (${i*i}, '${p}') → insertAfter('Raj', ...): Raj'ın hemen arkasına girdi.`); }
+    else { dl.insert([i*i,p]); after=p; S([10,11,12],`i=${i}: liste boş, (0, 'Raj') insert() ile başa eklendi. after = 'Raj'.`); }
+  });
+  S([13,14,15],"Ekleme bitti, traverse() her kaydı ayrı satıra yazdırır.",[pyprint("After inserting",dl.len()-1,"persons into the linked list after,",after,"it contains:"),...dl.items().map(pyrepr)].join("\n"));
+  S([16],"first() ilk veriyi, last() __last üzerinden son veriyi O(1)'de verir.",pyprint("First:",dl.first(),"and Last:",dl.last()));
+  const nx=[404,"Tim"];
+  dl.insertLast(nx); S([17,18,19],"insertLast: __last kullanıldı, anahtarlara bakılmadı.",pyprint("After inserting",nx,"at the end, the double-ended list","contains:\n",dl.str()));
+  dl.insert(nx); S([20,21],"insert: aynı kayıt başa da eklendi; Tim artık iki kez var.",pyprint("After inserting",nx,"at the front, the double-ended list","contains:\n",dl.str()));
+  const d1=dl.deleteFirst(); S([22],"deleteFirst baştaki Tim'i sildi; __last değişmedi.",pyprint("Deleting the first item returns",d1,"and leaves the double-ended list containing:\n",dl.str(),"with first:",dl.first(),"and Last:",dl.last()));
+  const d2=dl.delete(second(dl.last()),second); S([23,24],"delete('Tim'): sondaki Tim silindi (baştan yürüyerek, O(N)); __last bir geri alındı → Amir.",pyprint("Deleting the last item returns",d2,"and leaves the double-ended list containing:\n",dl.str(),"with first:",dl.first(),"and Last:",dl.last()));
+  S([25],"Anahtarla silme başlıyor.",pyprint("Removing some items from the linked list by key:"));
+  for(const p of people.slice(0,5).filter((_,i)=>i%2===0)){
+    dl.delete(p,second);
+    S([26,27,28,29,30],`delete('${p}')`,[pyprint("After deleting",p,"the list is",dl.str()),...(dl.isEmpty()?[]:[pyprint("The last item is",dl.last())])].join("\n"));
+  }
+  S([31],"Kalanlar baştan silinecek.",pyprint("Removing remaining items from the front of the linked list:"));
+  while(!dl.isEmpty()){
+    const d=dl.deleteFirst();
+    S([32,33,34,35],`deleteFirst() → ${pyrepr(d)}`+(dl.isEmpty()?". Liste boşaldı: setFirst(None) __last'ı da None yaptı.":""),[pyprint("After deleting",d,"the list is",dl.str()),...(dl.isEmpty()?[]:[pyprint("The last item is",dl.last())])].join("\n"));
+  }
+  return steps;
+}
+window.__clientOutput = ()=>{ const s=buildClientSteps(); return s[s.length-1].out.join("\n"); };
+(function(){
+  const steps=buildClientSteps(); let ci=0;
+  const cc=$("#cliCode");
+  function show(){
+    const s=steps[ci];
+    cc.innerHTML = CLI_SRC.map((t,i)=>`<div style="${s.lines.includes(i)?"background:#3d4a2a;box-shadow:inset 4px 0 0 #c5e26b;":""}white-space:pre">${esc(t)}</div>`).join("");
+    { const hl=[...cc.children].find((d,i)=>s.lines.includes(i)); if(hl) cc.scrollTop=Math.max(0,hl.offsetTop-cc.offsetTop-80); }
+    $("#cMsg").textContent=s.msg;
+    $("#cChain").innerHTML = s.items.length? `<span class="muted">__first →</span>`+s.items.map((d,i)=>`<span class="nd${i===0?" f":""}${i===s.items.length-1?" l":""}">${esc(pyrepr(d))}</span><span class="ar">→</span>`).join("")+`<span style="color:var(--red)">None</span>` : `<span class="muted">boş (__first = __last = None)</span>`;
+    $("#cOut").textContent=s.out.join("\n"); $("#cOut").scrollTop=1e6;
+    $("#cCount").textContent=`Adım ${ci+1} / ${steps.length}`;
+    $("#cPrev").disabled=ci===0; $("#cNext").disabled=ci>=steps.length-1;
+  }
+  $("#cNext").onclick=()=>{ if(ci<steps.length-1){ci++;show();} };
+  $("#cPrev").onclick=()=>{ if(ci>0){ci--;show();} };
+  $("#cAll").onclick=()=>{ ci=steps.length-1; show(); };
+  $("#cReset").onclick=()=>{ ci=0; show(); };
+  show();
+  // mini çift uçlu gösterim
+  $("#deMini").innerHTML = `<span class="muted">__first →</span><span class="nd f">yumurta</span><span class="ar">→</span><span class="nd">süt</span><span class="ar">→</span><span class="nd l">un</span><span class="ar">→</span><span style="color:var(--red)">None</span><span class="muted">&nbsp;&nbsp;← __last</span>`;
+})();
+
+/* =========================================================
+   8. Verimlilik hesaplayıcısı
+   ========================================================= */
+(function(){
+  function calc(){
+    let N=Math.max(1,Math.floor(+$("#effN").value||1)); let k=Math.max(0,Math.min(N-1,Math.floor(+$("#effK").value||0)));
+    const rows=[
+      ["Başa ekleme", N, `${fmt(N)} kaydırma`, 2, "2 referans", 2, "2 referans"],
+      ["Sona ekleme (yer varsa)", 1, "1 yazma", N, `${fmt(N-1)} izleme + ekleme`, 2, "2 referans (__last)"],
+      [`k=${fmt(k)} konumundaki öğeyi anahtarla bul`, k+1, `${fmt(k+1)} karşılaştırma`, k+1, `${fmt(k+1)} karşılaştırma`, k+1, `${fmt(k+1)} karşılaştırma`],
+      [`k=${fmt(k)} konumundaki öğeyi bul + sil`, (k+1)+(N-k-1), `${fmt(k+1)} karş. + ${fmt(N-k-1)} kaydırma`, k+2, `${fmt(k+1)} karş. + 1 referans`, k+2, `${fmt(k+1)} karş. + 1 referans`],
+      [`İndeksle erişim [${fmt(k)}]`, 1, "1 adres hesabı", k+1, `${fmt(k)} izleme`, k+1, `${fmt(k)} izleme`],
+      ["Son öğeyi silme", 1, "1 (kaydırma yok)", N, `${fmt(N-1)} izleme`, N, `${fmt(N-1)} izleme (önceki gerekli)`],
+      ["Baştan silme", N, `${fmt(N-1)} kaydırma`, 1, "1 referans", 1, "1 referans"],
+    ];
+    const mx=Math.max(...rows.flatMap(r=>[r[1],r[3],r[5]]));
+    const cell=(v,t,c)=>`<td><div class="mono"><b>${fmt(v)}</b> <span class="muted" style="font-size:12px">${t}</span></div><div class="bar ${c}" style="width:${Math.max(0.5,100*v/mx)}%"></div></td>`;
+    $("#effTable").innerHTML = `<tr><th>İşlem (N=${fmt(N)})</th><th>Dizi</th><th>Tek uçlu bağlı liste</th><th>Çift uçlu bağlı liste</th></tr>`+
+      rows.map(r=>`<tr><td>${r[0]}</td>${cell(r[1],r[2],"o")}${cell(r[3],r[4],"")}${cell(r[5],r[6],"")}</tr>`).join("");
+  }
+  $("#effN").oninput=calc; $("#effK").oninput=calc; calc();
+
+  function dyn(){
+    const n=Math.max(1,Math.floor(+$("#dynN").value||1)); let cap=Math.max(1,Math.floor(+$("#dynC").value||1));
+    let size=0, copies=0, grows=0; const log=[];
+    for(let i=0;i<n;i++){ if(size===cap){ copies+=size; grows++; if(log.length<6) log.push(`${fmt(cap)}→${fmt(cap*2)} (${fmt(size)} kopya)`); cap*=2; } size++; }
+    const empty=cap-size;
+    $("#dynOut").innerHTML = `<table class="t"><tr><th></th><th>Büyüyebilen dizi (2 katına çıkan)</th><th>Bağlı liste</th></tr>
+      <tr><td>Büyütme sayısı</td><td><b>${fmt(grows)}</b> <span class="muted">${log.join(", ")}${grows>6?", …":""}</span></td><td>0 (gerektikçe bağlantı)</td></tr>
+      <tr><td>Toplam kopyalanan öğe</td><td><b>${fmt(copies)}</b> (öğe başına ortalama ${(copies/n).toFixed(2)})</td><td>0</td></tr>
+      <tr><td>Son kapasite / kullanılmayan yuva</td><td>${fmt(cap)} / <b>${fmt(empty)}</b> boş (%${(100*empty/cap).toFixed(1)})</td><td>${fmt(n)} bağlantı / 0 boş</td></tr>
+      <tr><td>Ek alan</td><td>${fmt(empty)} boş yuva × 8 bayt = ${fmt(empty*8)} bayt</td><td>${fmt(n)} × 8 bayt next referansı = ${fmt(n*8)} bayt</td></tr></table>
+      <p class="muted" style="font-size:14px">Not: Toplam kopya her zaman 2N'den küçüktür, bu yüzden dizide sona ekleme <b>amortize O(1)</b>'dir. Bağlı liste kopya yapmaz ama her öğe için bir referans fazladan saklar.</p>`;
+  }
+  $("#dynN").oninput=dyn; $("#dynC").oninput=dyn; dyn();
+})();
+
+/* =========================================================
+   9. Sınav
+   ========================================================= */
+(function(){
+  const Q=[
+   ["find() neden eşleşen öğenin tamsayı indeksini değil, Link referansını döndürür?",
+    ["Python'da bağlı listede indeks kavramı tanımlanamadığı için","Sonraki ekleme/silme işleminin zinciri baştan yeniden yürümesini önlemek için","Referanslar tamsayılardan daha az bellek kullandığı için","İndeks döndürmek O(N²) zaman alacağı için"],1,
+    "İndeks döndürülseydi, o konumda işlem yapmak için zincir baştan tekrar yürünmek zorunda kalırdı. Referans, konuma doğrudan erişim sağlar."],
+   ["delete() neden find() metodunu kullanmaz?",
+    ["find() yalnızca dizilerde çalıştığı için","find() veriyi döndürdüğü için","Silmek için hedefin ÖNCESİNDEKİ bağlantı gerekir; find() ise hedefin kendisini döndürür","delete() her zaman ilk öğeyi sildiği için"],2,
+    "Hedefi çıkarmak için önceki bağlantının __next'i değiştirilir. Tek yönlü listede hedeften geriye gidilemez."],
+   ["delete() başlarken previous neyi gösterir?",
+    ["İlk Link'i","None'ı","Liste nesnesinin kendisini (self)","Son Link'i"],2,
+    "previous = self. Böylece ilk bağlantı silinirken previous.setNext(...) aslında setFirst(...) olur."],
+   ["LinkedList'te getNext()/setNext() eşanlamlılarının tanımlanmasının amacı nedir?",
+    ["Kodu kısaltmak","delete() döngüsünün previous'ın LinkedList ya da Link olmasından bağımsız çalışması (çok biçimlilik)","Java ile uyumluluk","Kalıtımı engellemek"],1,
+    "Aynı çağrı iki farklı sınıfta kendi gerçekleştirimiyle çalışır: çok biçimlilik."],
+   ["10.000 elemanlı bir bağlı listenin BAŞINA insert() kaç referans ataması yapar?",
+    ["1","2","5.000","10.000"],1,
+    "Yeni bağlantının __next'i ve listenin __first'i: 2 atama. N'den bağımsız, O(1)."],
+   ["Çift uçlu listede hangisi hâlâ O(N)'dir?",
+    ["Sona ekleme","Başa ekleme","Son öğeyi silme","Son öğenin verisini okuma (last())"],2,
+    "Silmek için sondan bir önceki bağlantı gerekir ve ona yalnızca baştan yürüyerek ulaşılır."],
+   ["DoubleEndedList, üst sınıftakiyle aynı görünen getFirst() metodunu neden yeniden tanımlar?",
+    ["Python alt sınıfta tüm metotların yeniden yazılmasını zorunlu kıldığı için","__first adı sınıf adına göre karıştırıldığı (name mangling) için iki sınıfın __first alanları farklıdır","Performansı artırmak için","getFirst() üst sınıfta private olduğu için"],1,
+    "LinkedList'te _LinkedList__first, DoubleEndedList'te _DoubleEndedList__first kullanılır. Kalıtımla gelen getFirst() yanlış alanı okurdu."],
+   ["Tek elemanlı bir DoubleEndedList'te o elemanı delete() ile silince __last ne olur?",
+    ["Silinen bağlantıyı göstermeye devam eder","Bir an liste nesnesini gösterir, sonra setFirst(None) onu None yapar","Hata oluşur","Değişmez"],1,
+    "__last = previous (self) yapılır, ardından previous.setNext(None) → setFirst(None) hem __first'i hem __last'ı None yapar."],
+   ["x = 10; lx = [10]; ly = [5 + 5] ise lx is ly sonucu nedir?",
+    ["True","False","Hata","Python sürümüne bağlı"],1,
+    "İki ayrı liste nesnesi oluşturulur. is kimliği karşılaştırır → False. lx == ly ise True."],
+   ["DoubleEndedList'te neden setLast() metodu yoktur?",
+    ["Unutulduğu için","Çağıranların __last'ı son bağlantı dışında bir yere yöneltip yapıyı bozmasını önlemek için","Python özel alanlara atama yapılmasına izin vermediği için","__last salt okunur bir sabit olduğu için"],1,
+    "Tüm değişiklikler sınıf içindeki kodla yönetilmelidir. Böylece __last her zaman gerçek son bağlantıyı gösterir."],
+  ];
+  const box=$("#quiz"); let score=0, answered=0;
+  Q.forEach((q,qi)=>{
+    const d=document.createElement("div"); d.className="q";
+    d.innerHTML=`<div><span class="qnum">${qi+1}.</span>${q[0]}</div><div class="opts"></div><div class="fb"></div>`;
+    const o=d.querySelector(".opts"), fb=d.querySelector(".fb");
+    q[1].forEach((t,ti)=>{
+      const b=document.createElement("button"); b.textContent=t;
+      b.onclick=()=>{
+        if(d.dataset.done) return; d.dataset.done=1; answered++;
+        o.querySelectorAll("button").forEach((x,xi)=>{ if(xi===q[2]) x.classList.add("right"); x.disabled=true; x.style.opacity=1; });
+        if(ti===q[2]){score++; fb.className="fb show good"; fb.innerHTML="<b>Doğru.</b> "+q[3];}
+        else { b.classList.add("wrong"); fb.className="fb show bad"; fb.innerHTML="<b>Yanlış.</b> "+q[3]; }
+        $("#quizScore").textContent=`Puan: ${score} / ${answered} (toplam ${Q.length} soru)`;
+      };
+      o.appendChild(b);
+    });
+    box.appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>

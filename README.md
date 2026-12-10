@@ -5,6 +5,7 @@ MTK363 Bilgisayar Algoritmalarına Giriş dersi için etkileşimli ders aracı.
 **Canlı sayfalar:**
 - Kuyruk laboratuvarı: https://guercay.github.io/mtk363-kuyruk-lab/
 - Deque, öncelikli kuyruk ve sonek gösterimi: https://guercay.github.io/mtk363-kuyruk-lab/deque.html
+- Bağlı listeler (etkileşimli ders notu): https://guercay.github.io/mtk363-kuyruk-lab/bagli_listeler.html
 
 ## İçerik
 
@@ -12,6 +13,7 @@ MTK363 Bilgisayar Algoritmalarına Giriş dersi için etkileşimli ders aracı.
 - **Zaman karmaşıklığı tablosu:** `list.pop(0)`, dizi tabanlı doğrusal kuyruk, dairesel kuyruk, `collections.deque`, sıralı liste ve `heapq`.
 - **Ölçümler:** n = 10 000 – 160 000 için gerçek süreler ve n iki katına çıkınca süredeki artış oranı.
 - **Mini test:** 7 soru.
+- **Bağlı listeler (`bagli_listeler.html`):** Bağlantılar ve referanslar, `is` / `==`, konum değil ilişki, adım adım kod izlemeli bağlı liste laboratuvarı (`LinkedList` ve `DoubleEndedList`: `insert`, `insertLast`, `insertAfter`, `search`, `delete`, `deleteFirst`, dolaşma), istemci programı izi, verimlilik hesaplayıcısı ve 10 soruluk test.
 
 ## Python dosyaları (`python/` klasörü)
 
