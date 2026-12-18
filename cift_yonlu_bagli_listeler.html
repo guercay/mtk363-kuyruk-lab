@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çift yönlü bağlı listeler: ders ders Python</title>
+<meta name="claude:search" content="Python'da çift yönlü bağlı listeyi (doubly linked list) prev ve next referanslarıyla ders ders öğreten etkileşimli kurs sayfası. Öğrenci tarayıcı geçmişini geri ve ileri gezer, düğümleri elle bağlar, ekleme, silme, ters çevirme ve palindrom algoritmalarını adım adım izler, LRU önbelleğini dener, kod bulmacaları ve testli görevler çözer. Gri alüminyum zemin ve turuncu işaretçilerle çizilmiş çift oklu düğüm diyagramları.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--al:#e9eaec;--al2:#dcdee1;--ink:#111214;--mut:#5b6068;--or:#ff4f00;--or2:#ffe3d6;--card:#fff;--line:#cfd2d6;--ok:#1d7a46;--okb:#e2f3e8;--bad:#b42318;--badb:#fde8e6;--node:#f7f7f8;--code:#17181b;--codeink:#e8e9eb;
+  --sans:Geist,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--al);color:var(--ink);font:16.5px/1.6 var(--sans);overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+p code,li code,td code{background:#fff;border:1px solid var(--line);padding:0 5px;border-radius:5px}
+h1,h2,h3{line-height:1.08;letter-spacing:-.015em;margin:0}
+h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:10px}
+h3{font-size:21px;margin:26px 0 8px}
+button,select,input{font:inherit;font-size:15px}
+button{min-height:42px;padding:6px 14px;border-radius:9px;border:1px solid #b9bdc3;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#f3f4f5}
+button.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.go:hover{background:#2a2c30}
+button.or{background:var(--or);color:#fff;border-color:var(--or)}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select{min-height:42px;border:1px solid #b9bdc3;border-radius:9px;padding:6px 10px;background:#fff;font-size:16px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+pre.code{background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;font:13.5px/1.6 var(--mono);margin:10px 0}
+.k{color:#ff9a6b}.s{color:#b5e48c}.c{color:#8a909a}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.mut{color:var(--mut)}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.callout{border-left:4px solid var(--or);background:#fff;padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0}
+.callout.ok{border-color:var(--ok)}
+.out{background:#0e0f11;color:#d9f2dd;font:13.5px/1.55 var(--mono);border-radius:10px;padding:10px 12px;min-height:44px;max-height:240px;overflow:auto;white-space:pre-wrap}
+.out .e{color:#ff9c8a}
+table{border-collapse:collapse;width:100%;font-size:15px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--al2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.course{max-width:1240px;margin:0 auto;padding:20px 16px 60px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.course{grid-template-columns:1fr}}
+.side{position:sticky;top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+@media(max-width:900px){.side{position:static}}
+.side .prog{height:6px;background:var(--al2);border-radius:3px;margin:6px 6px 10px;overflow:hidden}
+.side .prog i{display:block;height:100%;background:var(--or);width:0;transition:width .3s}
+.side a{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:15px}
+.side a:hover{background:var(--al)}
+.side a.on{background:var(--ink);color:#fff}
+.side a .ck{width:18px;height:18px;border-radius:50%;border:1.5px solid #b9bdc3;flex:none;display:grid;place-items:center;font-size:11px}
+.side a.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.side a.on .ck{border-color:#fff}
+@media(max-width:900px){.side nav{display:flex;flex-wrap:wrap;gap:4px}.side a{border:1px solid var(--line)}}
+.lesson{display:none}
+.lesson.on{display:block}
+.lesson > .lead{font-size:18px;max-width:72ch}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+.check{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:26px}
+.check h4{margin:0 0 6px;font-size:17px}
+.q{padding:10px 0;border-top:1px dashed var(--line)}
+.q:first-of-type{border-top:none}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opts button.r{background:var(--okb);border-color:var(--ok)}
+.opts button.w{background:var(--badb);border-color:var(--bad)}
+.fb{display:none;margin-top:6px;padding:8px 12px;border-radius:9px;font-size:15px}
+.fb.show{display:block}.fb.g{background:var(--okb)}.fb.b{background:var(--badb)}
+
+.builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+@media(max-width:860px){.builder{grid-template-columns:1fr}}
+.vz{background:#fff;border:1px solid var(--line);border-radius:12px;overflow-x:auto;min-height:220px}
+.vz svg{display:block}
+
+.lab{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:10px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:820px){.lab2{grid-template-columns:1fr}}
+.cp{background:var(--code);color:var(--codeink);border-radius:10px;font:13px/1.6 var(--mono);padding:8px 0;max-height:420px;overflow:auto}
+.cp div{white-space:pre;padding:0 12px;border-left:4px solid transparent}
+.cp div.hl{background:#3a2a1f;border-left-color:var(--or)}
+.cp .ln{display:inline-block;width:24px;color:#6e737c;user-select:none}
+.msg{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:52px;font-size:15px;margin-top:8px}
+.msg.ok{background:var(--okb);border-color:#a9d6b9}.msg.err{background:var(--badb);border-color:#efb8b2}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctrl .ops button{font:14px var(--mono)}
+.stepbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.stepbar .n{font-size:13.5px;color:var(--mut)}
+.stat{font-size:14px;color:var(--mut);margin-top:4px}
+
+.pz{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.pz ol{list-style:none;margin:8px 0;padding:0}
+.pz li{display:flex;align-items:center;gap:8px;background:var(--code);color:var(--codeink);font:13.5px/1.5 var(--mono);border-radius:8px;margin:5px 0;padding:4px 6px 4px 10px;cursor:grab;user-select:none}
+.pz li.fixed{background:#3b3d42;cursor:default}
+.pz li .t{flex:1;white-space:pre;overflow-x:auto}
+.pz li button{min-height:32px;padding:2px 9px;background:#2a2c30;color:#fff;border-color:#45484e}
+.pz li.drag{opacity:.4}
+.pz li.ok{box-shadow:inset 4px 0 0 #52c47e}.pz li.no{box-shadow:inset 4px 0 0 #ff6b57}
+
+.task{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.task textarea{width:100%;min-height:230px;font:13.5px/1.55 var(--mono);background:var(--code);color:var(--codeink);border:none;border-radius:10px;padding:12px;tab-size:4;resize:vertical}
+.res{font:13.5px/1.55 var(--mono);white-space:pre-wrap;background:#0e0f11;color:#d9f2dd;border-radius:10px;padding:10px 12px;min-height:40px;margin-top:8px}
+
+.top{background:var(--al);padding:30px 18px 24px;border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:28px;align-items:center}
+@media(max-width:940px){.top .in{grid-template-columns:1fr}}
+.top h1{font-size:clamp(36px,5vw,52px);font-weight:700}
+.top h1 em{font-style:normal;color:var(--or)}
+.top p{max-width:60ch;margin:12px 0}
+.browser{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.browser .bar{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--al2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.browser .bar button{min-height:38px;padding:4px 12px}
+.browser .url{flex:1;min-width:160px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:14px var(--mono)}
+.browser .page{padding:12px 16px}
+.browser .vz{border:none;border-top:1px solid var(--line);border-radius:0;min-height:0}
+.mono{font-family:var(--mono)}
+.lru{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+@media(max-width:880px){.lru{grid-template-columns:1fr}}
+.kv td{font-family:var(--mono);font-size:14px}
+.badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:600}
+.badge.hit{background:var(--okb);color:var(--ok)}.badge.miss{background:var(--badb);color:var(--bad)}.badge.ev{background:var(--or2);color:#a33700}
+.broken{color:var(--bad);font-weight:600}
+</style>
+
+<header class="top"><div class="in">
+  <div>
+    <h1>Çift yönlü bağlı listeler, <em>ders ders</em> Python</h1>
+    <p>Tek yönlü listede yalnızca ileri gidilebilir. Çift yönlü listede her düğüm <b>iki referans</b> taşır: <code>next</code> sonrakini, <code>prev</code> öncekini gösterir. Böylece liste iki yönde de gezilebilir ve sondan silme gibi işlemler O(1) olur.</p>
+    <p>Tarayıcınızın <b>Geri</b> ve <b>İleri</b> düğmeleri tam olarak böyle çalışır. Sağda deneyin: birkaç sayfa açın, geri gelin, sonra yeni bir sayfa açın. İleri yöndeki sayfalar silinir.</p>
+  </div>
+  <div class="browser">
+    <div class="bar">
+      <button id="brBack" aria-label="Geri">← Geri</button><button id="brFwd" aria-label="İleri">İleri →</button>
+      <input class="url" id="brUrl" value="spor" aria-label="Açılacak sayfa"><button class="or" id="brGo">Aç</button><button id="brReset">Sıfırla</button>
+    </div>
+    <div class="page"><b id="brTitle" style="font-size:20px"></b><div class="mut mono" id="brCode" style="font-size:13.5px;margin-top:4px"></div></div>
+    <div class="vz" id="brVz"></div>
+  </div>
+</div></header>
+
+<div class="course">
+<aside class="side">
+  <div class="mut" style="font-size:13px;padding:4px 8px">İlerleme <span id="progTxt"></span></div>
+  <div class="prog"><i id="progBar"></i></div>
+  <nav id="nav"></nav>
+</aside>
+<main>
+
+<!-- ===== 1 ===== -->
+<section class="lesson" id="ders-1" data-t="Neden çift yönlü?">
+<h2>Neden çift yönlü?</h2>
+<p class="lead">Tek yönlü listenin iki zayıf noktası vardır. Birincisi, geri gidilemez. İkincisi, bir düğümü silmek için ondan <b>önceki</b> düğüm gerekir ve onu bulmanın tek yolu baştan yürümektir. <code>tail</code> referansı olsa bile sondan silme bu yüzden O(n)'dir. Her düğüme bir <code>prev</code> eklemek ikisini birden çözer.</p>
+<div class="two">
+<div class="box"><b>Tek yönlü düğüm</b>
+<pre class="code">[ data | next ] → [ data | next ] → None</pre>
+<ul><li>Düğüm başına 1 referans</li><li>Yalnızca ileri gezinme</li><li>Sondan silme: O(n)</li><li>Bilinen bir düğümü silmek için öncekini aramak gerekir: O(n)</li></ul></div>
+<div class="box"><b>Çift yönlü düğüm</b>
+<pre class="code">None ← [ prev | data | next ] ⇄ [ prev | data | next ] → None</pre>
+<ul><li>Düğüm başına 2 referans (daha çok bellek)</li><li>İleri <b>ve</b> geri gezinme</li><li>Sondan silme: <b>O(1)</b></li><li>Bilinen bir düğümü silmek: <b>O(1)</b></li></ul></div>
+</div>
+<div class="callout"><b>Bedel:</b> Her ekleme ve silmede iki yöndeki bağlantı birlikte güncellenmelidir. Kural basittir: <code>a.next is b</code> ise <code>b.prev is a</code> olmalıdır. Bu kuralı bozan tek bir unutulmuş satır, listeyi ileri ve geri gezerken farklı sonuçlar verdirir. Bu kursun ana teması bu simetriyi korumaktır.</div>
+<p>Kullanıldığı yerler: tarayıcı geçmişi, metin editörlerinde geri al/yinele, müzik çalar listeleri (önceki/sonraki şarkı), Python'un <code>collections.OrderedDict</code> yapısının içi ve LRU önbellekleri (8. ders).</p>
+<div class="check" data-check="1"></div>
+</section>
+
+<!-- ===== 2 ===== -->
+<section class="lesson" id="ders-2" data-t="DNode: iki yönlü bağla">
+<h2>DNode: düğümleri iki yönlü bağlayın</h2>
+<p class="lead">Çift yönlü bir düğüm üç şey tutar: <code>data</code>, <code>prev</code> ve <code>next</code>. İki düğümü bağlamak için <b>iki satır</b> gerekir: <code>a.next = b</code> ve <code>b.prev = a</code>. Atölyede birini unutun ve ne olduğunu görün.</p>
+<pre class="code"><span class="k">class</span> DNode:
+    <span class="k">def</span> __init__(self, data):
+        self.data = data
+        self.prev = None     <span class="c"># önceki düğüm</span>
+        self.next = None     <span class="c"># sonraki düğüm</span></pre>
+<div class="builder">
+<div class="box">
+  <b>Düğüm atölyesi</b>
+  <div class="row"><input id="nbVal" value="12" aria-label="Değer" style="width:90px"><button class="go" id="nbNew">n = DNode(değer)</button></div>
+  <div class="row"><select id="nbA" aria-label="Kaynak"></select><span class="mono">.next =</span><select id="nbB" aria-label="Hedef"></select><button id="nbLinkN">Bağla</button></div>
+  <div class="row"><select id="nbC" aria-label="Kaynak"></select><span class="mono">.prev =</span><select id="nbD" aria-label="Hedef"></select><button id="nbLinkP">Bağla</button></div>
+  <div class="row"><span>head =</span><select id="nbHead" aria-label="head"></select><span>tail =</span><select id="nbTail" aria-label="tail"></select><button id="nbSet">Ayarla</button></div>
+  <div class="row"><button class="or" id="nbFwd">head'den ileri gez</button><button class="or" id="nbBack">tail'den geri gez</button></div>
+  <div class="row"><button id="nbDemo">Hazır örnek</button><button id="nbBroken">Hazır örnek: bir prev eksik</button><button id="nbReset">Sıfırla</button></div>
+  <div class="out" id="nbOut"></div>
+</div>
+<div>
+  <div class="vz" id="nbVz"></div>
+  <div class="msg" id="nbCheck"></div>
+  <pre class="code" id="nbCode" style="max-height:180px;overflow:auto"></pre>
+</div>
+</div>
+<div class="check" data-check="2"></div>
+</section>
+
+<!-- ===== 3 ===== -->
+<section class="lesson" id="ders-3" data-t="Sınıf: append, prepend, gezinme">
+<h2>DoublyLinkedList: append, prepend, iki yönde gezinme</h2>
+<p class="lead">Sınıf üç şey tutar: <code>head</code>, <code>tail</code> ve <code>size</code>. Başa da sona da ekleme O(1)'dir. Her eklemede <b>üç referans</b> ayarlanır: yeni düğümün bir okunu, komşunun ters okunu ve <code>head</code> ya da <code>tail</code>.</p>
+<div class="two">
+<div class="box"><b>append(data)</b>: sona
+<ol><li><code>new_node.prev = self.tail</code></li><li><code>self.tail.next = new_node</code></li><li><code>self.tail = new_node</code></li></ol>
+<p class="mut" style="font-size:14.5px">Liste boşsa head ve tail aynı düğüm olur.</p></div>
+<div class="box"><b>prepend(data)</b>: başa
+<ol><li><code>new_node.next = self.head</code></li><li><code>self.head.prev = new_node</code></li><li><code>self.head = new_node</code></li></ol>
+<p class="mut" style="font-size:14.5px">append'in ayna görüntüsü: head ↔ tail, next ↔ prev.</p></div>
+</div>
+<div class="lab" id="lab3"></div>
+<h3>İki yönde gezinme: <code>__iter__</code> ve <code>__reversed__</code></h3>
+<pre class="code">liste = DoublyLinkedList([3, 7, 1])
+print(liste)                  <span class="c"># None &lt;-&gt; 3 &lt;-&gt; 7 &lt;-&gt; 1 &lt;-&gt; None</span>
+print(list(liste))            <span class="c"># [3, 7, 1]      head → next → next …</span>
+print(list(reversed(liste)))  <span class="c"># [1, 7, 3]      tail → prev → prev …  (kopya yok, O(n))</span>
+print(len(liste))             <span class="c"># 3              size sayacından: O(1)</span></pre>
+<div class="check" data-check="3"></div>
+</section>
+
+<!-- ===== 4 ===== -->
+<section class="lesson" id="ders-4" data-t="Arama ve erişim">
+<h2>Arama ve erişim: yakın uçtan başla</h2>
+<p class="lead">Arama yine baştan yürür: <code>find(value)</code> O(n)'dir ve <b>düğümün kendisini</b> döndürür. Bu önemlidir, çünkü elinde düğüm olan biri onu O(1)'de silebilir ya da yanına ekleme yapabilir. İndeksle erişimde ise çift yönlü listenin bir avantajı vardır: hedef ikinci yarıdaysa sondan geri yürünür.</p>
+<table>
+<tr><th>10 öğeli listede</th><th>Tek yönlü</th><th>Çift yönlü (<code>get_node</code>)</th></tr>
+<tr><td><code>liste[1]</code></td><td>1 adım</td><td>1 adım (baştan)</td></tr>
+<tr><td><code>liste[8]</code></td><td>8 adım</td><td><b>1 adım</b> (sondan: 9 → 8)</td></tr>
+<tr><td>en kötü durum</td><td>n − 1 adım</td><td>n / 2 adım (yine O(n), ama yarısı)</td></tr>
+</table>
+<div class="lab" id="lab4"></div>
+<div class="check" data-check="4"></div>
+</section>
+
+<!-- ===== 5 ===== -->
+<section class="lesson" id="ders-5" data-t="Ortaya ekleme">
+<h2>Ortaya ekleme: dört referans</h2>
+<p class="lead">Elimizde bir düğüm (<code>node</code>) varsa, arkasına ekleme <b>O(1)</b>'dir ve hiç yürüme gerektirmez. Ama dört okun hepsi doğru kurulmalıdır.</p>
+<div class="two">
+<div class="box"><b>insert_after(node, data)</b>
+<ol><li><code>new_node.prev = node</code></li><li><code>new_node.next = node.next</code></li><li><code>node.next.prev = new_node</code></li><li><code>node.next = new_node</code></li></ol>
+<p class="mut" style="font-size:14.5px">4. adım 3. adımdan önce yapılırsa <code>node.next</code> artık yeni düğümdür ve 3. adım yanlış düğümün <code>prev</code>'ini değiştirir. Önce yeni düğüm kurulur, en son <code>node.next</code> değiştirilir.</p></div>
+<div class="box"><b>insert_before</b> ve <b>insert_at</b>
+<p><code>insert_before(node, data)</code>, işi <code>insert_after(node.prev, data)</code>'ya devreder. Baş düğümse <code>prepend</code> kullanılır.</p>
+<p><code>insert_at(i, data)</code> önce <code>get_node(i)</code> ile düğümü bulur (yakın uçtan), sonra önüne ekler. <code>i == len</code> ise <code>append</code> kullanılır.</p></div>
+</div>
+<div class="lab" id="lab5"></div>
+<div class="check" data-check="5"></div>
+</section>
+
+<!-- ===== 6 ===== -->
+<section class="lesson" id="ders-6" data-t="Silme: hepsi O(1)">
+<h2>Silme: bilinen düğüm O(1)</h2>
+<p class="lead">Tüm silme işlemleri tek bir metoda dayanır: <code>remove_node(node)</code>. Düğümün iki komşusu birbirine bağlanır ve düğüm aradan çıkar. Önceki düğümü aramaya gerek yoktur, çünkü <code>node.prev</code> zaten onu gösterir.</p>
+<pre class="code">node.prev.next = node.next     <span class="c"># soldaki komşu sağdakini göstersin   (baş düğümse: head = node.next)</span>
+node.next.prev = node.prev     <span class="c"># sağdaki komşu soldakini göstersin   (son düğümse: tail = node.prev)</span></pre>
+<table>
+<tr><th>Metot</th><th>Nasıl?</th><th>Karmaşıklık</th></tr>
+<tr><td><code>pop_first()</code></td><td><code>remove_node(self.head)</code></td><td>O(1)</td></tr>
+<tr><td><code>pop_last()</code></td><td><code>remove_node(self.tail)</code>: tek yönlü listede O(n) olan işlem</td><td><b>O(1)</b></td></tr>
+<tr><td><code>remove(value)</code></td><td><code>find(value)</code> + <code>remove_node</code></td><td>O(n) arama + O(1) silme</td></tr>
+</table>
+<div class="lab" id="lab6"></div>
+<div class="check" data-check="6"></div>
+</section>
+
+<!-- ===== 7 ===== -->
+<section class="lesson" id="ders-7" data-t="Ters çevirme ve palindrom">
+<h2>Ters çevirme ve palindrom</h2>
+<p class="lead">Tek yönlü listede ters çevirme üç işaretçi gerektiriyordu. Çift yönlü listede daha basittir: her düğümde <code>prev</code> ile <code>next</code> yer değiştirir, en sonda da <code>head</code> ile <code>tail</code>. Palindrom testi ise iki uçtan aynı anda içeri doğru yürür. Bunu yalnızca çift yönlü liste kopya almadan yapabilir.</p>
+<pre class="code">current.prev, current.next = current.next, current.prev   <span class="c"># Python'da tek satırda takas</span>
+current = current.prev                                    <span class="c"># dikkat: artık prev, eski next'tir</span></pre>
+<div class="lab" id="lab7"></div>
+<div class="check" data-check="7"></div>
+</section>
+
+<!-- ===== 8 ===== -->
+<section class="lesson" id="ders-8" data-t="LRU önbellek ve karşılaştırma">
+<h2>Gerçek kullanım: LRU önbellek</h2>
+<p class="lead">LRU (Least Recently Used) önbellek, sınırlı sayıda öğe tutar. Dolunca <b>en uzun süredir kullanılmayanı</b> atar. Bir sözlük, anahtardan düğüme O(1) erişim sağlar. Çift yönlü liste ise kullanım sırasını tutar: baş en yeni, son en eski. Her işlem O(1)'dir.</p>
+<div class="lru">
+<div>
+  <div class="row"><label>anahtar <input id="lruK" value="a" style="width:70px"></label><label>değer <input id="lruV" value="1" style="width:70px"></label>
+    <button class="go" id="lruPut">put(anahtar, değer)</button><button class="go" id="lruGet">get(anahtar)</button><button id="lruReset">Sıfırla</button></div>
+  <div class="row mut" style="font-size:14px">Kapasite: 3. Hazır komutlar: <button id="lruDemo">a, b, c ekle → get(a) → d ekle</button></div>
+  <div class="vz" id="lruVz"></div>
+  <div class="out" id="lruOut" style="margin-top:8px"></div>
+</div>
+<div>
+  <b>self.map (sözlük)</b>
+  <table class="kv" id="lruMap"></table>
+  <pre class="code">def get(self, key):
+    if key not in self.map:
+        return None
+    node = self.map[key]
+    self.order.remove_node(node)      # O(1)
+    self.order.prepend(node.data)     # en öne
+    self.map[key] = self.order.head
+    return node.data[1]
+
+def put(self, key, value):
+    if key in self.map:
+        self.order.remove_node(self.map[key])
+    elif len(self.order) == self.capacity:
+        old_key, _ = self.order.pop_last()   # en eski: O(1)
+        del self.map[old_key]
+    self.order.prepend((key, value))
+    self.map[key] = self.order.head</pre>
+</div>
+</div>
+<div class="callout">Tek yönlü listeyle bu yapı O(1) olamazdı: <code>remove_node</code> için önceki düğümü, <code>pop_last</code> için sondan bir öncekini aramak gerekirdi. Python'un <code>functools.lru_cache</code> dekoratörü de içeride aynı fikri kullanır.</div>
+<h3>Karşılaştırma</h3>
+<div class="row"><label for="cxN">N =</label><input type="range" id="cxN" min="1" max="7" value="3" style="width:220px"><b id="cxNl" class="mono"></b></div>
+<div class="scroll"><table id="cxT"></table></div>
+<div class="check" data-check="8"></div>
+</section>
+
+<!-- ===== BULMACA ===== -->
+<section class="lesson" id="bulmaca" data-t="Kod bulmacaları">
+<h2>Kod bulmacaları</h2>
+<p class="lead">Satırlar karışık. Sürükleyerek ya da ↑ ↓ düğmeleriyle doğru sıraya dizin, sonra "Kontrol et"e basın. Girintiler doğru, yalnızca sıra yanlış. Her sıralamanın doğruluğu, gerçek Python'da testlerle belirlenmiştir. Birden fazla doğru sıra olabilir.</p>
+<div id="pzs"></div>
+</section>
+
+<!-- ===== KODLA ===== -->
+<section class="lesson" id="kodla" data-t="Kod yaz ve test et">
+<h2>Kod yazın, testler kontrol etsin</h2>
+<p class="lead">Her görevde <code>DoublyLinkedList</code> sınıfının tamamı hazır yüklüdür. Siz yalnızca istenen metodu yazın. Testler <code>prev</code>/<code>next</code> simetrisini, <code>head</code>, <code>tail</code> ve <code>size</code>'ı da denetler. Kod tarayıcıda gerçek Python (Pyodide) ile çalışır. Python ilk çalıştırmada bir kez yüklenir (yaklaşık 10 MB).</p>
+<div class="mut" id="pyState" style="font-size:14px"></div>
+<div id="tasks"></div>
+<details class="box" style="margin-top:14px"><summary><b>Tam kod: cift_yonlu.py</b></summary>
+<div class="row"><button id="cpAll">Kodu kopyala</button><span class="mut" id="cpMsg"></span></div>
+<pre class="code" id="fullCode" style="max-height:520px;overflow:auto"></pre></details>
+</section>
+
+<!-- ===== FİNAL ===== -->
+<section class="lesson" id="final" data-t="Final sınavı">
+<h2>Final sınavı</h2>
+<p class="lead">On iki soru. Her cevaptan sonra açıklaması görünür.</p>
+<div id="finalQ"></div>
+<div class="row"><b id="finalScore"></b></div>
+</section>
+</main>
+</div>
+<script type="text/plain" id="pysrc">
+class DNode:
+    """Çift yönlü düğüm: veri + önceki + sonraki."""
+    def __init__(self, data):
+        self.data = data
+        self.prev = None
+        self.next = None
+
+    def __repr__(self):
+        return f"DNode({self.data!r})"
+
+
+class DoublyLinkedList:
+    """Çift yönlü bağlı liste: head, tail ve size tutar."""
+    def __init__(self, items=()):
+        self.head = None
+        self.tail = None
+        self.size = 0
+        for x in items:
+            self.append(x)
+
+    def __len__(self):
+        return self.size
+
+    def __iter__(self):                      # baştan sona
+        current = self.head
+        while current:
+            yield current.data
+            current = current.next
+
+    def __reversed__(self):                  # sondan başa: prev sayesinde
+        current = self.tail
+        while current:
+            yield current.data
+            current = current.prev
+
+    def __str__(self):
+        if self.head is None:
+            return "None"
+        return "None <-> " + " <-> ".join(str(x) for x in self) + " <-> None"
+
+    def append(self, data):
+        """Sona ekle: O(1)."""
+        new_node = DNode(data)
+        if self.tail is None:                # liste boş
+            self.head = self.tail = new_node
+        else:
+            new_node.prev = self.tail
+            self.tail.next = new_node
+            self.tail = new_node
+        self.size += 1
+
+    def prepend(self, data):
+        """Başa ekle: O(1)."""
+        new_node = DNode(data)
+        if self.head is None:                # liste boş
+            self.head = self.tail = new_node
+        else:
+            new_node.next = self.head
+            self.head.prev = new_node
+            self.head = new_node
+        self.size += 1
+
+    def find(self, value):
+        """value'yu taşıyan ilk düğüm ya da None. O(n)."""
+        current = self.head
+        while current:
+            if current.data == value:
+                return current
+            current = current.next
+        return None
+
+    def get_node(self, index):
+        """index. düğüm; yakın uçtan başlar: O(min(i, n-i))."""
+        if index < 0 or index >= self.size:
+            raise IndexError("indeks aralık dışında")
+        if index < self.size // 2:           # baştan yürü
+            current = self.head
+            for _ in range(index):
+                current = current.next
+        else:                                # sondan geri yürü
+            current = self.tail
+            for _ in range(self.size - 1 - index):
+                current = current.prev
+        return current
+
+    def __getitem__(self, index):
+        return self.get_node(index).data
+
+    def insert_after(self, node, data):
+        """node'un hemen arkasına ekle: O(1)."""
+        if node is self.tail:
+            self.append(data)
+            return
+        new_node = DNode(data)
+        new_node.prev = node
+        new_node.next = node.next
+        node.next.prev = new_node
+        node.next = new_node
+        self.size += 1
+
+    def insert_before(self, node, data):
+        """node'un hemen önüne ekle: O(1)."""
+        if node is self.head:
+            self.prepend(data)
+            return
+        self.insert_after(node.prev, data)
+
+    def insert_at(self, index, data):
+        """index konumuna ekle. O(min(i, n-i))."""
+        if index == self.size:
+            self.append(data)
+        else:
+            self.insert_before(self.get_node(index), data)
+
+    def remove_node(self, node):
+        """Bilinen bir düğümü sil: O(1), yürüme yok."""
+        if node.prev:
+            node.prev.next = node.next
+        else:                                # baş düğüm
+            self.head = node.next
+        if node.next:
+            node.next.prev = node.prev
+        else:                                # son düğüm
+            self.tail = node.prev
+        node.prev = node.next = None         # düğümü tamamen ayır
+        self.size -= 1
+        return node.data
+
+    def pop_first(self):
+        """Baştan çıkar: O(1)."""
+        if self.head is None:
+            raise IndexError("boş listeden çıkarılamaz")
+        return self.remove_node(self.head)
+
+    def pop_last(self):
+        """Sondan çıkar: O(1), prev sayesinde."""
+        if self.tail is None:
+            raise IndexError("boş listeden çıkarılamaz")
+        return self.remove_node(self.tail)
+
+    def remove(self, value):
+        """value'yu taşıyan ilk düğümü sil. O(n): arama + O(1) silme."""
+        node = self.find(value)
+        if node is None:
+            raise ValueError(f"{value!r} listede yok")
+        self.remove_node(node)
+
+    def reverse(self):
+        """Her düğümde prev ile next'i değiştir, sonra head ile tail'i. O(n)."""
+        current = self.head
+        while current:
+            current.prev, current.next = current.next, current.prev
+            current = current.prev           # eski next
+        self.head, self.tail = self.tail, self.head
+
+    def is_palindrome(self):
+        """İki uçtan ortaya doğru karşılaştır. O(n)."""
+        left, right = self.head, self.tail
+        for _ in range(self.size // 2):
+            if left.data != right.data:
+                return False
+            left = left.next
+            right = right.prev
+        return True
+
+
+class LRUCache:
+    """En uzun süredir kullanılmayanı atan önbellek: dict + çift yönlü liste."""
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.map = {}                        # anahtar -> düğüm
+        self.order = DoublyLinkedList()      # baş: en yeni, son: en eski
+
+    def get(self, key):
+        if key not in self.map:
+            return None
+        node = self.map[key]
+        self.order.remove_node(node)         # O(1)
+        self.order.prepend(node.data)        # en öne taşı
+        self.map[key] = self.order.head
+        return node.data[1]
+
+    def put(self, key, value):
+        if key in self.map:
+            self.order.remove_node(self.map[key])
+        elif len(self.order) == self.capacity:
+            old_key, _ = self.order.pop_last()   # en eski: O(1)
+            del self.map[old_key]
+        self.order.prepend((key, value))
+        self.map[key] = self.order.head
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const fmt=n=>Number(n).toLocaleString("tr-TR");
+const PY=document.getElementById("pysrc").textContent.replace(/^\n+/,"").replace(/\n+$/,"")+"\n";
+const PYL=PY.split("\n");
+const PUZ=[{"title": "append: sona ekle (prev'i unutma)", "sig": "def append(self, data):", "lines": ["    new_node = DNode(data)", "    if self.tail is None:", "        self.head = self.tail = new_node", "    else:", "        new_node.prev = self.tail", "        self.tail.next = new_node", "        self.tail = new_node", "    self.size += 1"], "valid": [[0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 5, 4, 6, 7], [0, 7, 1, 2, 3, 4, 5, 6], [0, 7, 1, 2, 3, 5, 4, 6], [7, 0, 1, 2, 3, 4, 5, 6], [7, 0, 1, 2, 3, 5, 4, 6]]}, {"title": "insert_after: 4 referans", "sig": "def insert_after(self, node, data):", "lines": ["    if node is self.tail:", "        self.append(data)", "        return", "    new_node = DNode(data)", "    new_node.prev = node", "    new_node.next = node.next", "    node.next.prev = new_node", "    node.next = new_node", "    self.size += 1"], "valid": [[0, 1, 2, 3, 4, 5, 6, 7, 8], [0, 1, 2, 3, 4, 5, 6, 8, 7], [0, 1, 2, 3, 4, 5, 8, 6, 7], [0, 1, 2, 3, 4, 6, 5, 7, 8], [0, 1, 2, 3, 4, 6, 5, 8, 7], [0, 1, 2, 3, 4, 6, 8, 5, 7], [0, 1, 2, 3, 4, 8, 5, 6, 7], [0, 1, 2, 3, 4, 8, 6, 5, 7], [0, 1, 2, 3, 5, 4, 6, 7, 8], [0, 1, 2, 3, 5, 4, 6, 8, 7], [0, 1, 2, 3, 5, 4, 8, 6, 7], [0, 1, 2, 3, 5, 6, 4, 7, 8], [0, 1, 2, 3, 5, 6, 4, 8, 7], [0, 1, 2, 3, 5, 6, 7, 4, 8], [0, 1, 2, 3, 5, 6, 7, 8, 4], [0, 1, 2, 3, 5, 6, 8, 4, 7], [0, 1, 2, 3, 5, 6, 8, 7, 4], [0, 1, 2, 3, 5, 8, 4, 6, 7], [0, 1, 2, 3, 5, 8, 6, 4, 7], [0, 1, 2, 3, 5, 8, 6, 7, 4], [0, 1, 2, 3, 6, 4, 5, 7, 8], [0, 1, 2, 3, 6, 4, 5, 8, 7], [0, 1, 2, 3, 6, 4, 8, 5, 7], [0, 1, 2, 3, 6, 5, 4, 7, 8], [0, 1, 2, 3, 6, 5, 4, 8, 7], [0, 1, 2, 3, 6, 5, 7, 4, 8], [0, 1, 2, 3, 6, 5, 7, 8, 4], [0, 1, 2, 3, 6, 5, 8, 4, 7], [0, 1, 2, 3, 6, 5, 8, 7, 4], [0, 1, 2, 3, 6, 8, 4, 5, 7], [0, 1, 2, 3, 6, 8, 5, 4, 7], [0, 1, 2, 3, 6, 8, 5, 7, 4], [0, 1, 2, 3, 8, 4, 5, 6, 7], [0, 1, 2, 3, 8, 4, 6, 5, 7], [0, 1, 2, 3, 8, 5, 4, 6, 7], [0, 1, 2, 3, 8, 5, 6, 4, 7], [0, 1, 2, 3, 8, 5, 6, 7, 4], [0, 1, 2, 3, 8, 6, 4, 5, 7], [0, 1, 2, 3, 8, 6, 5, 4, 7], [0, 1, 2, 3, 8, 6, 5, 7, 4], [0, 1, 2, 8, 3, 4, 5, 6, 7], [0, 1, 2, 8, 3, 4, 6, 5, 7], [0, 1, 2, 8, 3, 5, 4, 6, 7], [0, 1, 2, 8, 3, 5, 6, 4, 7], [0, 1, 2, 8, 3, 5, 6, 7, 4], [0, 1, 2, 8, 3, 6, 4, 5, 7], [0, 1, 2, 8, 3, 6, 5, 4, 7], [0, 1, 2, 8, 3, 6, 5, 7, 4], [3, 0, 1, 2, 4, 5, 6, 7, 8], [3, 0, 1, 2, 4, 5, 6, 8, 7], [3, 0, 1, 2, 4, 5, 8, 6, 7], [3, 0, 1, 2, 4, 6, 5, 7, 8], [3, 0, 1, 2, 4, 6, 5, 8, 7], [3, 0, 1, 2, 4, 6, 8, 5, 7], [3, 0, 1, 2, 4, 8, 5, 6, 7], [3, 0, 1, 2, 4, 8, 6, 5, 7], [3, 0, 1, 2, 5, 4, 6, 7, 8], [3, 0, 1, 2, 5, 4, 6, 8, 7], [3, 0, 1, 2, 5, 4, 8, 6, 7], [3, 0, 1, 2, 5, 6, 4, 7, 8], [3, 0, 1, 2, 5, 6, 4, 8, 7], [3, 0, 1, 2, 5, 6, 7, 4, 8], [3, 0, 1, 2, 5, 6, 7, 8, 4], [3, 0, 1, 2, 5, 6, 8, 4, 7], [3, 0, 1, 2, 5, 6, 8, 7, 4], [3, 0, 1, 2, 5, 8, 4, 6, 7], [3, 0, 1, 2, 5, 8, 6, 4, 7], [3, 0, 1, 2, 5, 8, 6, 7, 4], [3, 0, 1, 2, 6, 4, 5, 7, 8], [3, 0, 1, 2, 6, 4, 5, 8, 7], [3, 0, 1, 2, 6, 4, 8, 5, 7], [3, 0, 1, 2, 6, 5, 4, 7, 8], [3, 0, 1, 2, 6, 5, 4, 8, 7], [3, 0, 1, 2, 6, 5, 7, 4, 8], [3, 0, 1, 2, 6, 5, 7, 8, 4], [3, 0, 1, 2, 6, 5, 8, 4, 7], [3, 0, 1, 2, 6, 5, 8, 7, 4], [3, 0, 1, 2, 6, 8, 4, 5, 7], [3, 0, 1, 2, 6, 8, 5, 4, 7], [3, 0, 1, 2, 6, 8, 5, 7, 4], [3, 0, 1, 2, 8, 4, 5, 6, 7], [3, 0, 1, 2, 8, 4, 6, 5, 7], [3, 0, 1, 2, 8, 5, 4, 6, 7], [3, 0, 1, 2, 8, 5, 6, 4, 7], [3, 0, 1, 2, 8, 5, 6, 7, 4], [3, 0, 1, 2, 8, 6, 4, 5, 7], [3, 0, 1, 2, 8, 6, 5, 4, 7], [3, 0, 1, 2, 8, 6, 5, 7, 4], [3, 4, 0, 1, 2, 5, 6, 7, 8], [3, 4, 0, 1, 2, 5, 6, 8, 7], [3, 4, 0, 1, 2, 5, 8, 6, 7], [3, 4, 0, 1, 2, 6, 5, 7, 8], [3, 4, 0, 1, 2, 6, 5, 8, 7], [3, 4, 0, 1, 2, 6, 8, 5, 7], [3, 4, 0, 1, 2, 8, 5, 6, 7], [3, 4, 0, 1, 2, 8, 6, 5, 7], [3, 4, 5, 0, 1, 2, 6, 7, 8], [3, 4, 5, 0, 1, 2, 6, 8, 7], [3, 4, 5, 0, 1, 2, 8, 6, 7], [3, 5, 0, 1, 2, 4, 6, 7, 8], [3, 5, 0, 1, 2, 4, 6, 8, 7], [3, 5, 0, 1, 2, 4, 8, 6, 7], [3, 5, 0, 1, 2, 6, 4, 7, 8], [3, 5, 0, 1, 2, 6, 4, 8, 7], [3, 5, 0, 1, 2, 6, 7, 4, 8], [3, 5, 0, 1, 2, 6, 7, 8, 4], [3, 5, 0, 1, 2, 6, 8, 4, 7], [3, 5, 0, 1, 2, 6, 8, 7, 4], [3, 5, 0, 1, 2, 8, 4, 6, 7], [3, 5, 0, 1, 2, 8, 6, 4, 7], [3, 5, 0, 1, 2, 8, 6, 7, 4], [3, 5, 4, 0, 1, 2, 6, 7, 8], [3, 5, 4, 0, 1, 2, 6, 8, 7], [3, 5, 4, 0, 1, 2, 8, 6, 7]]}, {"title": "reverse: prev ile next'i değiştir", "sig": "def reverse(self):", "lines": ["    current = self.head", "    while current:", "        current.prev, current.next = current.next, current.prev", "        current = current.prev", "    self.head, self.tail = self.tail, self.head"], "valid": [[0, 1, 2, 3, 4], [0, 4, 1, 2, 3]]}, {"title": "is_palindrome: iki uçtan", "sig": "def is_palindrome(self):", "lines": ["    left, right = self.head, self.tail", "    for _ in range(self.size // 2):", "        if left.data != right.data:", "            return False", "        left = left.next", "        right = right.prev", "    return True"], "valid": [[0, 1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 5, 4, 6], [0, 1, 4, 5, 2, 3, 6], [0, 1, 5, 4, 2, 3, 6]]}];
+const TASKS={"head": "\ndef _test(ad, kosul):\n    print((\"✓ \" if kosul else \"✗ \") + ad)\n    return kosul\n\ndef _saglam(l):\n    n, c, p = 0, l.head, None\n    while c:\n        if c.prev is not p:\n            return False\n        p, c, n = c, c.next, n + 1\n    return l.tail is p and n == l.size\n", "tasks": [{"id": "geri", "title": "to_list_reversed(): sondan başa liste", "desc": "<code>tail</code>'den başlayıp <code>prev</code> referanslarını izleyerek verileri bir Python listesinde toplayın. <code>reversed()</code> ya da <code>[::-1]</code> kullanmayın. Örnek: <code>None &lt;-&gt; 1 &lt;-&gt; 2 &lt;-&gt; 3 &lt;-&gt; None</code> → <code>[3, 2, 1]</code>.", "starter": "class Gorev(DoublyLinkedList):\n    def to_list_reversed(self):\n        result = []\n        # current = self.tail ile başlayın ve prev ile geri yürüyün\n        return result\n", "solution": "class Gorev(DoublyLinkedList):\n    def to_list_reversed(self):\n        result = []\n        current = self.tail\n        while current:\n            result.append(current.data)\n            current = current.prev\n        return result\n", "tests": "ok = [\n  _test(\"[1, 2, 3] → [3, 2, 1]\", Gorev([1, 2, 3]).to_list_reversed() == [3, 2, 1]),\n  _test(\"boş liste → []\", Gorev().to_list_reversed() == []),\n  _test(\"tek öğe → [7]\", Gorev([7]).to_list_reversed() == [7]),\n  _test(\"liste değişmemeli\", (lambda g: (g.to_list_reversed(), list(g))[1])(Gorev([4, 5])) == [4, 5]),\n]"}, {"id": "tumunu", "title": "remove_all(value): tüm eşleşenleri sil", "desc": "<code>value</code> değerine sahip <b>tüm</b> düğümleri silin ve kaç tane sildiğinizi döndürün. İpucu: silmeden önce <code>nxt = current.next</code> ile sonraki düğümü saklayın, sonra <code>self.remove_node(current)</code> kullanın. Testler <code>prev</code>/<code>next</code>, <code>head</code>, <code>tail</code> ve <code>size</code> tutarlılığını da denetler.", "starter": "class Gorev(DoublyLinkedList):\n    def remove_all(self, value):\n        count = 0\n        current = self.head\n        # her düğüm için: eşleşiyorsa silin, sonra ilerleyin\n        return count\n", "solution": "class Gorev(DoublyLinkedList):\n    def remove_all(self, value):\n        count = 0\n        current = self.head\n        while current:\n            nxt = current.next\n            if current.data == value:\n                self.remove_node(current)\n                count += 1\n            current = nxt\n        return count\n", "tests": "g = Gorev([2, 1, 2, 3, 2])\nok = [\n  _test(\"[2, 1, 2, 3, 2] içinden 2'ler → 3 döner\", g.remove_all(2) == 3),\n  _test(\"liste [1, 3] olur\", list(g) == [1, 3]),\n  _test(\"yapı sağlam (prev/next/head/tail/size)\", _saglam(g)),\n  _test(\"hepsi silinince boş ve sağlam\", (lambda h: h.remove_all(5) == 3 and h.head is None and h.tail is None and _saglam(h))(Gorev([5, 5, 5]))),\n  _test(\"eşleşme yoksa 0\", Gorev([1, 2]).remove_all(9) == 0),\n]"}, {"id": "one_tasi", "title": "move_to_front(node): düğümü O(1)'de başa taşı", "desc": "Verilen düğümü listeden ayırıp <b>aynı düğüm nesnesini</b> başa bağlayın (yeni düğüm oluşturmayın). Bu, LRU önbelleğinin temel işlemidir. Düğüm zaten baştaysa hiçbir şey yapmayın.", "starter": "class Gorev(DoublyLinkedList):\n    def move_to_front(self, node):\n        if node is self.head:\n            return\n        # 1) düğümü bulunduğu yerden ayırın (prev ve next komşularını birbirine bağlayın)\n        # 2) tail ise tail'i güncelleyin\n        # 3) düğümü başa bağlayın\n        pass\n", "solution": "class Gorev(DoublyLinkedList):\n    def move_to_front(self, node):\n        if node is self.head:\n            return\n        node.prev.next = node.next\n        if node.next:\n            node.next.prev = node.prev\n        else:\n            self.tail = node.prev\n        node.prev = None\n        node.next = self.head\n        self.head.prev = node\n        self.head = node\n", "tests": "def _tasi(items, k):\n    g = Gorev(items); d = g.get_node(k); g.move_to_front(d)\n    return g, d\ng, d = _tasi([1, 2, 3, 4], 2)\nok = [\n  _test(\"[1, 2, 3, 4], 3'ü başa → [3, 1, 2, 4]\", list(g) == [3, 1, 2, 4]),\n  _test(\"aynı düğüm nesnesi baş oldu\", g.head is d),\n  _test(\"yapı sağlam\", _saglam(g)),\n  _test(\"son düğümü başa → [4, 1, 2, 3], tail = 3\", (lambda r: list(r[0]) == [4, 1, 2, 3] and r[0].tail.data == 3 and _saglam(r[0]))(_tasi([1, 2, 3, 4], 3))),\n  _test(\"baştakini taşımak listeyi değiştirmez\", (lambda r: list(r[0]) == [1, 2, 3] and _saglam(r[0]))(_tasi([1, 2, 3], 0))),\n]"}]};
+const CHECKS={"1": [["Tek yönlü listede (head ve tail olsa bile) sondan silme neden O(n)'dir?", ["tail son düğümü göstermez", "Sondan bir önceki düğümü bulmak için baştan yürümek gerekir", "size sayacı güncellenmelidir", "Python izin vermez"], 1, "Silinen düğümün öncesindeki düğümün next'i None yapılmalıdır. Ona ulaşmanın tek yolu baştan yürümektir."], ["Çift yönlü listenin bedeli nedir?", ["Daha yavaş arama", "Düğüm başına ek bir referans ve her işlemde iki yönün birlikte güncellenmesi", "İndeksle erişimin imkânsız olması", "Yalnızca sayı saklayabilmesi"], 1, "Her düğüm prev için fazladan bellek taşır ve her ekleme ya da silmede iki yön birlikte güncellenmelidir."]], "2": [["<code>a.next = b</code> yazıp <code>b.prev = a</code> yazmayı unutursak ne olur?", ["Python hata verir", "İleri gezinme doğru çalışır, ama geri gezinme a'yı atlar", "Liste boşalır", "Hiçbir fark olmaz"], 1, "İki yön ayrı referanslardır. Atölyedeki \"bir prev eksik\" örneğinde geri gezinme bir düğümü atlar."], ["Çift yönlü listenin değişmez kuralı hangisidir?", ["a.next is b ise b.prev is a", "head.prev is tail", "tail.next is head", "size her zaman çifttir"], 0, "Bu simetri her işlemden sonra korunmalıdır."]], "3": [["Boş çift yönlü listeye <code>append(5)</code> yapılınca ne olur?", ["Yalnızca head 5 olur", "Yalnızca tail 5 olur", "head ve tail aynı düğümü gösterir", "IndexError"], 2, "Tek düğümlü listede baş ve son aynı düğümdür."], ["<code>list(reversed(liste))</code> nasıl çalışır?", ["Listeyi kopyalayıp ters çevirir", "__reversed__ tail'den başlayıp prev ile geri yürür", "Önce reverse() çağırır", "Çalışmaz"], 1, "Kopya ya da yerinde ters çevirme yoktur. Yalnızca prev okları izlenir."]], "4": [["8 öğeli çift yönlü listede <code>liste[6]</code> için <code>get_node</code> kaç adım yürür?", ["6", "1", "2", "7"], 1, "6 ≥ 8 // 2 = 4 olduğu için sondan başlar: 7 → 6, yani 1 adım."], ["<code>find(value)</code> neden verinin kendisini değil düğümü döndürür?", ["Daha az bellek harcamak için", "Düğüm elde olunca silme ve yanına ekleme O(1)'de yapılabilir", "Python öyle istediği için", "Veri kopyalanamadığı için"], 1, "remove_node(node) ve insert_after(node, …) yürüme gerektirmez."]], "5": [["<code>insert_after</code>'te <code>node.next = new_node</code> satırı <code>node.next.prev = new_node</code> satırından önce yapılırsa ne olur?", ["Fark etmez", "node.next artık yeni düğüm olduğu için yanlış düğümün prev'i değişir", "Hata verir", "Liste ters döner"], 1, "Önce sağdaki komşunun prev'i düzeltilir, en son node.next değiştirilir."], ["Elinde bir düğüm varken <code>insert_after(node, x)</code> kaç adım yürür?", ["0: O(1)", "n/2", "n", "node'un indeksi kadar"], 0, "Dört referans ataması yapılır, yürüme yoktur."]], "6": [["Çift yönlü listede <code>pop_last()</code> neden O(1)'dir?", ["size sayacı sayesinde", "tail.prev sondan bir önceki düğümü zaten gösterdiği için", "Python listesi kullandığı için", "Baştan yürüdüğü için"], 1, "Önceki düğüm prev ile doğrudan bulunur."], ["<code>remove_node</code> silinecek düğüm baş düğümse ne yapar?", ["node.prev.next = node.next", "head = node.next", "tail = node.prev", "Hata verir"], 1, "Baş düğümün prev'i None'dır. Bu yüzden soldaki komşu yerine head güncellenir."]], "7": [["Çift yönlü listede <code>reverse()</code> her düğümde ne yapar?", ["Verileri takas eder", "prev ile next'i takas eder", "Düğümü silip başa ekler", "Hiçbir şey, yalnızca head ile tail'i değiştirir"], 1, "Her düğümde iki ok yer değiştirir, en sonda da head ile tail."], ["<code>is_palindrome()</code> 5 öğeli listede kaç karşılaştırma yapar (hepsi eşleşirse)?", ["5", "2", "3", "4"], 1, "5 // 2 = 2. Ortadaki öğenin karşılaştırılmasına gerek yoktur."]], "8": [["LRU önbellekte <code>get(key)</code> isabet edince düğüm nereye gider?", ["Sona", "Listenin başına (en yeni)", "Yerinde kalır", "Silinir"], 1, "Baş en yeni, son en eski kullanılandır."], ["Kapasite doluyken yeni bir anahtar eklenince hangisi atılır?", ["En yeni (head)", "En eski (tail)", "Rastgele biri", "En büyük anahtar"], 1, "pop_last() ile en uzun süredir kullanılmayan atılır: O(1)."]], "final": [["Çift yönlü düğüm kaç referans taşır?", ["1", "2: prev ve next", "3", "Değişir"], 1, "prev ve next. Ayrıca data alanı vardır."], ["Boş listede <code>head</code> ve <code>tail</code> nedir?", ["İkisi de None", "head None, tail 0", "Aynı boş düğüm", "Tanımsız"], 0, "Düğüm yoksa iki referans da None'dır."], ["<code>None &lt;-&gt; 3 &lt;-&gt; 7 &lt;-&gt; 1 &lt;-&gt; None</code> listesinde <code>prepend(5)</code> sonrası <code>list(reversed(liste))</code> nedir?", ["[5, 3, 7, 1]", "[1, 7, 3, 5]", "[1, 7, 3]", "[3, 7, 1, 5]"], 1, "Liste 5, 3, 7, 1 olur. Tersi 1, 7, 3, 5."], ["Hangisi çift yönlü listede O(1) <b>değildir</b>?", ["pop_last()", "Elindeki düğümü silmek", "Değer araması (find)", "append()"], 2, "Arama yine baştan yürür: O(n)."], ["10 öğeli listede <code>get_node(9)</code> kaç adım yürür?", ["9", "0", "1", "5"], 1, "Sondan başlar ve tail zaten 9. düğümdür: 0 adım."], ["<code>insert_before(node, x)</code> işini nasıl yapar?", ["Baştan yürüyüp öncekini bulur", "node.prev ile önceki düğümü O(1)'de bulup insert_after(node.prev, x) çağırır", "prepend ile", "Yapamaz"], 1, "Baş düğümse prepend kullanılır."], ["<code>remove_node</code>'un son satırı <code>node.prev = node.next = None</code> neden var?", ["Listeyi ters çevirmek için", "Silinen düğümün hâlâ listeyi göstermesini engellemek için (temizlik)", "size'ı azaltmak için", "Gereksizdir"], 1, "Böylece dışarıda tutulan bir referans üzerinden listeye yanlışlıkla erişilmez."], ["Bir öğrenci <code>append</code>'te <code>new_node.prev = self.tail</code> satırını unuttu. Ne olur?", ["İleri gezinme bozulur", "İleri gezinme doğru, geri gezinme yeni düğümde durur", "Python hata verir", "size yanlış olur"], 1, "Yeni düğümün prev'i None kalır. Geri gezinme ona gelince biter."], ["Tek düğümlü listede <code>pop_first()</code> sonrası <code>tail</code> nedir?", ["Silinen düğüm", "None", "head", "Hata"], 1, "remove_node, node.next None olduğu için tail = node.prev = None yapar."], ["LRU önbellekte sözlüğün görevi nedir?", ["Sırayı tutmak", "Anahtardan düğüme O(1) erişim", "Değerleri sıralamak", "Kapasiteyi saymak"], 1, "Sırayı çift yönlü liste, erişimi sözlük sağlar."], ["Python'un hangi yapısının içinde çift yönlü bağlı liste kullanılır?", ["tuple", "collections.OrderedDict", "set", "str"], 1, "OrderedDict sırayı korumak için çift yönlü bir liste kullanır. move_to_end bu sayede O(1)'dir."], ["Çift yönlü listede ters çevirmenin ek bellek maliyeti nedir?", ["O(n)", "O(1)", "O(log n)", "O(n²)"], 1, "Oklar yerinde takas edilir, yeni düğüm oluşmaz."]]};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+function methodSrc(cls,name){
+  const out=[]; let inC=false, inM=false;
+  for(const l of PYL){
+    if(/^class /.test(l)){ inC=l.startsWith("class "+cls); inM=false; continue; }
+    if(inC && l.startsWith("    def "+name+"(")){ inM=true; out.push(l.slice(4)); continue; }
+    if(inM){ if(l.startsWith("    def ")||(l&&!l.startsWith(" "))) break; out.push(l.slice(4)); }
+  }
+  while(out.length && !out[out.length-1].trim()) out.pop();
+  return out;
+}
+const pyrepr=v=>v===null||v===undefined?"None":v===true?"True":v===false?"False":typeof v==="string"?`'${v}'`:Array.isArray(v)?"("+v.map(pyrepr).join(", ")+")":String(v);
+const pystr=v=>typeof v==="string"?v:pyrepr(v);
+const parseVal=s=>{ s=String(s).trim(); return /^-?\d+$/.test(s)?parseInt(s,10):s; };
+
+/* ================================================================
+   Model: çift yönlü grafik
+   ================================================================ */
+let ADDRSEQ=0; const ADDRS=["0x7a10","0x7c48","0x7b20","0x7e90","0x7d38","0x7f08","0x7a88","0x7ce0","0x7b98","0x7e18","0x7d80","0x7f70","0x7a40","0x7c10","0x7bd0","0x7ea8"];
+class G{
+  constructor(items=[]){ this.nodes={}; this.head=null; this.tail=null; this.size=0; this.seq=0; this.pos={}; this.out=[]; this.steps=0; items.forEach(x=>this.rawAppend(x)); }
+  mk(d){ const id="n"+(++this.seq); this.nodes[id]={data:d,prev:null,next:null,addr:ADDRS[(ADDRSEQ++)%ADDRS.length]}; return id; }
+  rawAppend(d){ const n=this.mk(d); if(this.tail===null){ this.head=this.tail=n; } else { this.nodes[n].prev=this.tail; this.nodes[this.tail].next=n; this.tail=n; } this.size++; return n; }
+  chain(){ const r=[]; const s=new Set(); let c=this.head; while(c&&!s.has(c)&&this.nodes[c]){ s.add(c); r.push(c); c=this.nodes[c].next; } return r; }
+  items(){ return this.chain().map(i=>this.nodes[i].data); }
+  str(){ const it=this.items(); return it.length? "None <-> "+it.map(pystr).join(" <-> ")+" <-> None" : "None"; }
+  gc(keep){ const live=new Set(this.chain()); (keep||[]).forEach(k=>live.add(k)); for(const id in this.nodes) if(!live.has(id)) delete this.nodes[id]; }
+  findId(v){ let c=this.head; while(c){ if(this.nodes[c].data===v) return c; c=this.nodes[c].next; } return null; }
+}
+class PyErr{ constructor(t,m){ this.t=t; this.m=m; } }
+
+/* ---------- yerleşim ve çizim ---------- */
+function layout(f,freeze){
+  const pos={}; let col=1; const seen=new Set(); let c=f.head;
+  if(freeze){ for(const id in f.nodes) if(freeze[id]) pos[id]={...freeze[id]}; }
+  else { while(c && !seen.has(c) && f.nodes[c]){ seen.add(c); pos[c]={col:col++,row:0}; c=f.nodes[c].next; } }
+  Object.assign(pos,f.over||{});
+  let k=0; for(const id in f.nodes) if(!pos[id]) pos[id]={col:Math.max(1,col)+(k++),row:1};
+  return pos;
+}
+const PC={current:"#ff4f00",node:"#1d7a46",new_node:"#1d7a46",left:"#0a7bd6",right:"#ff4f00",nxt:"#0a7bd6"};
+function drawList(host,f){
+  const NW=124,NH=48,GAP=64,X0=96, X=c=>X0+(c-1)*(NW+GAP), Y=r=>r===0?74:214;
+  const pos=f.pos; let maxc=1; for(const id in pos) maxc=Math.max(maxc,pos[id].col);
+  const W=Math.max(580,X(maxc)+NW+40), H=f.compact?150:300;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Çift yönlü bağlı liste şeması"><defs>
+   <marker id="aN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#111214"/></marker>
+   <marker id="aP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ff4f00"/></marker>
+   <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#b42318"/></marker></defs>`;
+  const ny=r=>Y(r)+15, py=r=>Y(r)+NH-15;
+  s+=`<text x="12" y="${ny(0)+5}" font-family="Geist Mono,monospace" font-size="14" font-weight="600">head</text>`;
+  if(f.head&&pos[f.head]){ const p=pos[f.head]; s+=`<path d="M54,${ny(0)} L${X(p.col)-2},${ny(p.row)}" stroke="#111214" stroke-width="2" fill="none" marker-end="url(#aN)"/>`; }
+  else s+=`<text x="56" y="${ny(0)+5}" font-family="Geist Mono,monospace" font-size="13" fill="#b42318">None</text>`;
+  if(!f.noTail){ const ty=f.compact?H-14:H-22; s+=`<text x="12" y="${ty+5}" font-family="Geist Mono,monospace" font-size="14" font-weight="600">tail</text>`;
+    if(f.tail&&pos[f.tail]){ const p=pos[f.tail]; const tx=X(p.col)+NW/2, tyy=Y(p.row)+NH; s+=`<path d="M48,${ty} C${tx-40},${ty} ${tx},${ty} ${tx},${tyy+4}" stroke="#111214" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#aN)"/>`; }
+    else s+=`<text x="50" y="${ty+5}" font-family="Geist Mono,monospace" font-size="13" fill="#b42318">None</text>`;
+    if(f.size!==undefined) s+=`<text x="${W-12}" y="20" text-anchor="end" font-family="Geist Mono,monospace" font-size="13" fill="#5b6068">size = ${f.size}</text>`; }
+  const fills={visit:"#fff1c2",found:"#d4f2df",new:"#e3f4ea",del:"#fde0dc"}, strokes={visit:"#c99400",found:"#1d7a46",new:"#1d7a46",del:"#b42318"};
+  for(const id in f.nodes){ const p=pos[id], x=X(p.col), y=Y(p.row), n=f.nodes[id], hl=f.hl&&f.hl[id], st=hl?strokes[hl]:"#111214";
+    s+=`<text x="${x+NW/2}" y="${y-6}" text-anchor="middle" font-family="Geist Mono,monospace" font-size="11" fill="#8a8f97">${n.addr}</text>`;
+    s+=`<rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="8" fill="${hl?fills[hl]:"#f7f7f8"}" stroke="${st}" stroke-width="${hl?2.5:1.6}"/>`;
+    s+=`<line x1="${x+30}" y1="${y}" x2="${x+30}" y2="${y+NH}" stroke="${st}" stroke-width="1.1"/><line x1="${x+NW-30}" y1="${y}" x2="${x+NW-30}" y2="${y+NH}" stroke="${st}" stroke-width="1.1"/>`;
+    const t=String(pystr(n.data)); s+=`<text x="${x+NW/2}" y="${y+30}" text-anchor="middle" font-family="Geist Mono,monospace" font-size="${t.length>4?13:17}" font-weight="600">${esc(t.length>7?t.slice(0,6)+"…":t)}</text>`;
+    s+=`<text x="${x+15}" y="${y+NH+13}" text-anchor="middle" font-size="10" fill="#ff4f00" font-family="Geist,sans-serif">prev</text><text x="${x+NW-15}" y="${y+NH+13}" text-anchor="middle" font-size="10" fill="#8a8f97" font-family="Geist,sans-serif">next</text>`;
+  }
+  // next okları (üst şerit, siyah)
+  for(const id in f.nodes){ const p=pos[id], n=f.nodes[id], sx=X(p.col)+NW-15, sy=ny(p.row);
+    if(n.next===null||!pos[n.next]){ s+=`<circle cx="${sx}" cy="${sy}" r="4.5" fill="#b42318"/>`; continue; }
+    const q=pos[n.next], broken=f.nodes[n.next].prev!==id; const col=broken?"#b42318":"#111214", mk=broken?"aB":"aN";
+    s+=`<circle cx="${sx}" cy="${sy}" r="3.2" fill="${col}"/>`;
+    if(q.row===p.row && q.col>p.col) s+=`<path d="M${sx},${sy} L${X(q.col)-2},${ny(q.row)}" stroke="${col}" stroke-width="2" fill="none" marker-end="url(#${mk})" ${broken?'stroke-dasharray="5 3"':""}/>`;
+    else { const tx=X(q.col)+8, tY=Y(q.row)-2; s+=`<path d="M${sx},${sy} C${sx+50},${sy-60} ${tx-30},${tY-50} ${tx},${tY}" stroke="${col}" stroke-width="2" fill="none" marker-end="url(#${mk})" ${broken?'stroke-dasharray="5 3"':""}/>`; } }
+  // prev okları (alt şerit, turuncu)
+  for(const id in f.nodes){ const p=pos[id], n=f.nodes[id], sx=X(p.col)+15, sy=py(p.row);
+    if(n.prev===null||!pos[n.prev]){ s+=`<circle cx="${sx}" cy="${sy}" r="4.5" fill="#b42318"/>`; continue; }
+    const q=pos[n.prev], broken=f.nodes[n.prev].next!==id; const col=broken?"#b42318":"#ff4f00", mk=broken?"aB":"aP";
+    s+=`<circle cx="${sx}" cy="${sy}" r="3.2" fill="${col}"/>`;
+    if(q.row===p.row && q.col<p.col) s+=`<path d="M${sx},${sy} L${X(q.col)+NW+2},${py(q.row)}" stroke="${col}" stroke-width="2" fill="none" marker-end="url(#${mk})" ${broken?'stroke-dasharray="5 3"':""}/>`;
+    else { const tx=X(q.col)+NW-8, tY=Y(q.row)+NH+2; s+=`<path d="M${sx},${sy} C${sx-50},${sy+70} ${tx+30},${tY+60} ${tx},${tY}" stroke="${col}" stroke-width="2" fill="none" marker-end="url(#${mk})" ${broken?'stroke-dasharray="5 3"':""}/>`; } }
+  const grp={}; for(const [k,v] of Object.entries(f.ptrs||{})){ if(v===undefined||v===null) continue; (grp[v]=grp[v]||[]).push(k); }
+  for(const [tg,names] of Object.entries(grp)){ if(!pos[tg]) continue; const p=pos[tg];
+    names.forEach((nm,i)=>{ const c=PC[nm]||"#111214", w=nm.length*7.6+16, x=X(p.col)+NW/2-w/2, up=p.row===0, y=up?Y(0)-30-i*22:Y(1)+NH+26+i*22;
+      s+=`<rect x="${x}" y="${y-13}" width="${w}" height="19" rx="9.5" fill="${c}"/><text x="${x+w/2}" y="${y+1}" text-anchor="middle" fill="#fff" font-family="Geist Mono,monospace" font-size="12">${nm}</text>`;
+      if(i===0) s+= up?`<line x1="${x+w/2}" y1="${y+6}" x2="${x+w/2}" y2="${Y(0)-18}" stroke="${c}" stroke-width="2"/>`:`<line x1="${x+w/2}" y1="${y-13}" x2="${x+w/2}" y2="${Y(1)+NH+16}" stroke="${c}" stroke-width="2"/>`; }); }
+  if(!Object.keys(f.nodes).length) s+=`<text x="96" y="${ny(0)+5}" font-family="Geist,sans-serif" font-size="14" fill="#5b6068">Boş liste</text>`;
+  host.innerHTML=s+"</svg>";
+}
+function frameOf(g,o={}){ const f={nodes:{},head:g.head,tail:g.tail,size:g.size,ptrs:{...(o.ptrs||{})},hl:o.hl||{},over:o.over,compact:o.compact,noTail:o.noTail}; for(const id in g.nodes) f.nodes[id]={...g.nodes[id]}; f.pos=layout(f,o.freeze?g.pos:null); g.pos=f.pos; return f; }
+
+/* ================================================================
+   Adım üreteçleri (her biri Python metodunun satırlarını izler)
+   needle: "metot:metin"
+   ================================================================ */
+function snap(g,needle,msg,ptrs={},o={}){ return {needle,msg,f:frameOf(g,{...o,ptrs}),kind:o.kind||"",out:g.out.slice(),steps:g.steps}; }
+const L=(g,id)=>id===null||id===undefined?"None":`DNode(${pyrepr(g.nodes[id].data)})`;
+const D=(g,id)=>pyrepr(g.nodes[id].data);
+const N=g=>g.nodes;
+function* gAppend(g,v,m="append"){
+  const n=g.mk(v); const col=g.chain().length+1;
+  yield snap(g,`${m}:new_node = DNode(data)`,`Yeni düğüm (${N(g)[n].addr}): prev = next = None.`,{new_node:n},{over:{[n]:{col,row:1}},hl:{[n]:"new"}});
+  if(g.tail===null){ g.head=g.tail=n; g.size++; yield snap(g,`${m}:self.head = self.tail = new_node`,"Liste boştu: head ve tail aynı düğüm.",{new_node:n},{hl:{[n]:"new"}}); yield snap(g,`${m}:self.size += 1`,`size = ${g.size}`,{},{kind:"ok"}); return; }
+  yield snap(g,`${m}:if self.tail is None`,`tail var: ${L(g,g.tail)}.`,{new_node:n},{over:{[n]:{col,row:1}},hl:{[n]:"new"}});
+  N(g)[n].prev=g.tail; yield snap(g,`${m}:new_node.prev = self.tail`,"1) Yeni düğümün prev'i eski sonu gösteriyor.",{new_node:n},{over:{[n]:{col,row:1}},hl:{[n]:"new"}});
+  N(g)[g.tail].next=n; yield snap(g,`${m}:self.tail.next = new_node`,"2) Eski sonun next'i yeni düğümü gösteriyor. İki yön de bağlandı.",{new_node:n},{freeze:true,over:{[n]:{col,row:1}},hl:{[n]:"new"}});
+  g.tail=n; yield snap(g,`${m}:        self.tail = new_node`,"3) tail yeni düğüme taşındı.",{new_node:n},{freeze:true,over:{[n]:{col,row:1}},hl:{[n]:"new"}});
+  g.size++; yield snap(g,`${m}:self.size += 1`,`size = ${g.size}. Yürüme yok: O(1).`,{},{kind:"ok"});
+}
+function* gPrepend(g,v,m="prepend"){
+  const n=g.mk(v);
+  yield snap(g,`${m}:new_node = DNode(data)`,`Yeni düğüm (${N(g)[n].addr}).`,{new_node:n},{over:{[n]:{col:1,row:1}},hl:{[n]:"new"}});
+  if(g.head===null){ g.head=g.tail=n; g.size++; yield snap(g,`${m}:self.head = self.tail = new_node`,"Liste boştu: head ve tail aynı düğüm.",{new_node:n}); yield snap(g,`${m}:self.size += 1`,`size = ${g.size}`,{},{kind:"ok"}); return; }
+  yield snap(g,`${m}:if self.head is None`,`head var: ${L(g,g.head)}.`,{new_node:n},{over:{[n]:{col:1,row:1}},hl:{[n]:"new"}});
+  N(g)[n].next=g.head; yield snap(g,`${m}:new_node.next = self.head`,"1) Yeni düğümün next'i eski başı gösteriyor.",{new_node:n},{freeze:true,over:{[n]:{col:1,row:1}},hl:{[n]:"new"}});
+  N(g)[g.head].prev=n; yield snap(g,`${m}:self.head.prev = new_node`,"2) Eski başın prev'i yeni düğümü gösteriyor.",{new_node:n},{freeze:true,over:{[n]:{col:1,row:1}},hl:{[n]:"new"}});
+  g.head=n; yield snap(g,`${m}:        self.head = new_node`,"3) head yeni düğüme taşındı.",{new_node:n},{freeze:true,over:{[n]:{col:1,row:1}},hl:{[n]:"new"}});
+  g.size++; yield snap(g,`${m}:self.size += 1`,`size = ${g.size}. O(1).`,{},{kind:"ok"});
+}
+function* gFind(g,v){
+  let c=g.head; yield snap(g,"find:current = self.head",`find(${pyrepr(v)}): current = ${L(g,c)}`,{current:c});
+  while(c){ g.steps++;
+    if(N(g)[c].data===v){ yield snap(g,"find:if current.data == value",`${D(g,c)} == ${pyrepr(v)} → bulundu.`,{current:c},{hl:{[c]:"found"}}); yield snap(g,"find:return current","Düğümün kendisi döndürüldü.",{node:c},{hl:{[c]:"found"}}); return c; }
+    yield snap(g,"find:if current.data == value",`${D(g,c)} ≠ ${pyrepr(v)}`,{current:c},{hl:{[c]:"visit"}}); c=N(g)[c].next; yield snap(g,"find:current = current.next",`current = ${L(g,c)}`,{current:c}); }
+  yield snap(g,"find:return None",`${pyrepr(v)} bulunamadı → None.`,{},{kind:"err"}); return null;
+}
+function* gGetNode(g,i){
+  yield snap(g,"get_node:if index < 0",`get_node(${i}): size = ${g.size}.`,{});
+  if(i<0||i>=g.size){ yield snap(g,'get_node:raise IndexError',"İndeks aralık dışında.",{},{kind:"err"}); throw new PyErr("IndexError","indeks aralık dışında"); }
+  let c;
+  if(i<Math.floor(g.size/2)){ c=g.head; yield snap(g,"get_node:current = self.head",`${i} < ${g.size}//2 = ${Math.floor(g.size/2)} → baştan yürü.`,{current:c},{hl:{[c]:"visit"}});
+    for(let k=0;k<i;k++){ c=N(g)[c].next; g.steps++; yield snap(g,"get_node:current = current.next",`ileri: ${L(g,c)}`,{current:c},{hl:{[c]:"visit"}}); } }
+  else { c=g.tail; yield snap(g,"get_node:current = self.tail",`${i} ≥ ${Math.floor(g.size/2)} → SONDAN geri yürü (${g.size-1-i} adım).`,{current:c},{hl:{[c]:"visit"}});
+    for(let k=0;k<g.size-1-i;k++){ c=N(g)[c].prev; g.steps++; yield snap(g,"get_node:current = current.prev",`geri: ${L(g,c)}`,{current:c},{hl:{[c]:"visit"}}); } }
+  yield snap(g,"get_node:return current",`Bulundu: ${L(g,c)} (${g.steps} adım).`,{current:c},{hl:{[c]:"found"}}); return c;
+}
+function* gInsertAfter(g,node,v,m="insert_after"){
+  yield snap(g,`${m}:if node is self.tail`,`insert_after(${L(g,node)}, ${pyrepr(v)})`,{node},{hl:{[node]:"found"}});
+  if(node===g.tail){ yield snap(g,`${m}:self.append(data)`,"node son düğüm → append(data).",{node},{hl:{[node]:"found"}}); yield* gAppend(g,v); return; }
+  const n=g.mk(v), col=g.pos[node].col+0.5, ov={over:{[n]:{col,row:1}}};
+  yield snap(g,`${m}:new_node = DNode(data)`,`Yeni düğüm (${N(g)[n].addr}).`,{node,new_node:n},{...ov,hl:{[n]:"new",[node]:"found"}});
+  N(g)[n].prev=node; yield snap(g,`${m}:new_node.prev = node`,"1) new_node.prev = node",{node,new_node:n},{...ov,freeze:true,hl:{[n]:"new",[node]:"found"}});
+  N(g)[n].next=N(g)[node].next; yield snap(g,`${m}:new_node.next = node.next`,`2) new_node.next = ${L(g,N(g)[node].next)}`,{node,new_node:n},{...ov,freeze:true,hl:{[n]:"new",[node]:"found"}});
+  N(g)[N(g)[node].next].prev=n; yield snap(g,`${m}:node.next.prev = new_node`,"3) Sağdaki komşunun prev'i yeni düğüme çevrildi.",{node,new_node:n},{...ov,freeze:true,hl:{[n]:"new",[node]:"found"}});
+  N(g)[node].next=n; yield snap(g,`${m}:node.next = new_node`,"4) node.next yeni düğüme çevrildi. Dört ok da tamam.",{node,new_node:n},{...ov,freeze:true,hl:{[n]:"new",[node]:"found"}});
+  g.size++; yield snap(g,`${m}:self.size += 1`,`size = ${g.size}. Ekleme O(1).`,{},{kind:"ok"});
+}
+function* gInsertBefore(g,node,v){
+  yield snap(g,"insert_before:if node is self.head",`insert_before(${L(g,node)}, ${pyrepr(v)})`,{node},{hl:{[node]:"found"}});
+  if(node===g.head){ yield snap(g,"insert_before:self.prepend(data)","node baş düğüm → prepend(data).",{node}); yield* gPrepend(g,v); return; }
+  const p=N(g)[node].prev; yield snap(g,"insert_before:self.insert_after(node.prev, data)",`İş insert_after(${L(g,p)}, ...)'a devredildi: önceki düğüm prev ile O(1)'de bulundu.`,{node:p},{hl:{[p]:"found"}});
+  yield* gInsertAfter(g,p,v);
+}
+function* gRemoveNode(g,node){
+  const col=g.pos[node]?g.pos[node].col:1, ov={freeze:true,over:{[node]:{col,row:1}}};
+  yield snap(g,"remove_node:if node.prev",`remove_node(${L(g,node)}): komşular ${L(g,N(g)[node].prev)} ve ${L(g,N(g)[node].next)}.`,{node},{hl:{[node]:"del"}});
+  const pr=N(g)[node].prev, nx=N(g)[node].next;
+  if(pr){ N(g)[pr].next=nx; yield snap(g,"remove_node:node.prev.next = node.next",`Soldaki komşu (${D(g,pr)}) artık ${nx?D(g,nx):"None"}'ı gösteriyor.`,{node},{...ov,hl:{[node]:"del"}}); }
+  else { g.head=nx; yield snap(g,"remove_node:self.head = node.next",`Baş düğüm siliniyor: head = ${L(g,nx)}.`,{node},{...ov,hl:{[node]:"del"}}); }
+  if(nx){ N(g)[nx].prev=pr; yield snap(g,"remove_node:node.next.prev = node.prev",`Sağdaki komşu (${D(g,nx)}) artık ${pr?D(g,pr):"None"}'ı gösteriyor.`,{node},{...ov,hl:{[node]:"del"}}); }
+  else { g.tail=pr; yield snap(g,"remove_node:self.tail = node.prev",`Son düğüm siliniyor: tail = ${L(g,pr)}. Önceki düğümü aramaya gerek yok!`,{node},{...ov,hl:{[node]:"del"}}); }
+  N(g)[node].prev=N(g)[node].next=null; yield snap(g,"remove_node:node.prev = node.next = None","Silinen düğümün okları da kesildi.",{node},{...ov,hl:{[node]:"del"}});
+  g.size--; const d=N(g)[node].data; g.gc(); yield snap(g,"remove_node:self.size -= 1",`size = ${g.size}. Yürüme yapılmadı: O(1).`,{},{}); return d;
+}
+const OPS={
+ *append(g,[v]){ yield snap(g,"append:def append",`append(${pyrepr(v)})`); yield* gAppend(g,v); },
+ *prepend(g,[v]){ yield snap(g,"prepend:def prepend",`prepend(${pyrepr(v)})`); yield* gPrepend(g,v); },
+ *iter_fwd(g){ let c=g.head; yield snap(g,"__iter__:current = self.head",`list(liste): current = ${L(g,c)}`,{current:c});
+   const got=[]; while(c){ got.push(pyrepr(N(g)[c].data)); g.steps++; yield snap(g,"__iter__:yield current.data",`yield ${D(g,c)}`,{current:c},{hl:{[c]:"visit"}}); c=N(g)[c].next; yield snap(g,"__iter__:current = current.next",`current = ${L(g,c)}`,{current:c}); }
+   g.out.push("["+got.join(", ")+"]"); yield snap(g,null,"Baştan sona gezildi.",{},{kind:"ok"}); },
+ *iter_back(g){ let c=g.tail; yield snap(g,"__reversed__:current = self.tail",`list(reversed(liste)): current = ${L(g,c)}`,{current:c});
+   const got=[]; while(c){ got.push(pyrepr(N(g)[c].data)); g.steps++; yield snap(g,"__reversed__:yield current.data",`yield ${D(g,c)}`,{current:c},{hl:{[c]:"visit"}}); c=N(g)[c].prev; yield snap(g,"__reversed__:current = current.prev",`current = ${L(g,c)} (prev ile geri)`,{current:c}); }
+   g.out.push("["+got.join(", ")+"]"); yield snap(g,null,"Sondan başa gezildi. Kopya yok, ters çevirme yok.",{},{kind:"ok"}); },
+ *find(g,[v]){ const n=yield* gFind(g,v); g.out.push(n?`DNode(${pyrepr(N(g)[n].data)})`:"None"); yield snap(g,null,n?"find düğümü döndürdü: onunla O(1) işlem yapılabilir.":"Bulunamadı.",n?{node:n}:{},{kind:n?"ok":"err",hl:n?{[n]:"found"}:{}}); },
+ *getitem(g,[i]){ const n=yield* gGetNode(g,i); g.out.push(pyrepr(N(g)[n].data)); yield snap(g,"__getitem__:return self.get_node(index).data",`liste[${i}] = ${D(g,n)}`,{current:n},{kind:"ok",hl:{[n]:"found"}}); },
+ *insert_after(g,[v,d]){ yield snap(g,null,`liste.insert_after(liste.find(${pyrepr(v)}), ${pyrepr(d)})`); const n=yield* gFind(g,v);
+   if(n===null && g.tail===null){ yield snap(g,"insert_after:if node is self.tail","Liste boş: find None döndürdü ve None is self.tail (None) doğru → append.",{}); yield* gAppend(g,d); return; }
+   if(n===null){ yield snap(g,"insert_after:new_node.next = node.next","find None döndürdü → node.next erişimi hata verir.",{},{kind:"err"}); throw new PyErr("AttributeError","'NoneType' object has no attribute 'next'"); }
+   yield* gInsertAfter(g,n,d); },
+ *insert_before(g,[v,d]){ yield snap(g,null,`liste.insert_before(liste.find(${pyrepr(v)}), ${pyrepr(d)})`); const n=yield* gFind(g,v);
+   if(n===null && g.head===null){ yield snap(g,"insert_before:if node is self.head","Liste boş: None is self.head doğru → prepend.",{}); yield* gPrepend(g,d); return; }
+   if(n===null){ yield snap(g,"insert_before:self.insert_after(node.prev, data)","find None döndürdü → node.prev erişimi hata verir.",{},{kind:"err"}); throw new PyErr("AttributeError","'NoneType' object has no attribute 'prev'"); }
+   yield* gInsertBefore(g,n,d); },
+ *insert_at(g,[i,d]){ yield snap(g,"insert_at:if index == self.size",`insert_at(${i}, ${pyrepr(d)}), size = ${g.size}`);
+   if(i===g.size){ yield snap(g,"insert_at:self.append(data)","index == size → append.",{}); yield* gAppend(g,d); return; }
+   const n=yield* gGetNode(g,i); yield snap(g,"insert_at:self.insert_before(self.get_node(index), data)",`${L(g,n)} düğümünün önüne eklenecek.`,{node:n},{hl:{[n]:"found"}}); yield* gInsertBefore(g,n,d); },
+ *pop_first(g){ yield snap(g,"pop_first:if self.head is None","pop_first()");
+   if(g.head===null){ yield snap(g,"pop_first:raise IndexError","Liste boş.",{},{kind:"err"}); throw new PyErr("IndexError","boş listeden çıkarılamaz"); }
+   yield snap(g,"pop_first:return self.remove_node(self.head)","remove_node(head)",{node:g.head},{hl:{[g.head]:"del"}}); const d=yield* gRemoveNode(g,g.head); g.out.push(pyrepr(d)); yield snap(g,null,`${pyrepr(d)} döndürüldü. O(1).`,{},{kind:"ok"}); },
+ *pop_last(g){ yield snap(g,"pop_last:if self.tail is None","pop_last()");
+   if(g.tail===null){ yield snap(g,"pop_last:raise IndexError","Liste boş.",{},{kind:"err"}); throw new PyErr("IndexError","boş listeden çıkarılamaz"); }
+   yield snap(g,"pop_last:return self.remove_node(self.tail)","remove_node(tail): tail.prev zaten sondan bir önceki düğüm!",{node:g.tail},{hl:{[g.tail]:"del"}}); const d=yield* gRemoveNode(g,g.tail); g.out.push(pyrepr(d)); yield snap(g,null,`${pyrepr(d)} döndürüldü. Tek yönlü listede O(n) olan işlem burada O(1).`,{},{kind:"ok"}); },
+ *remove(g,[v]){ yield snap(g,"remove:node = self.find(value)",`remove(${pyrepr(v)}): önce find.`); const n=yield* gFind(g,v);
+   if(n===null){ yield snap(g,"remove:raise ValueError",`${pyrepr(v)} listede yok.`,{},{kind:"err"}); throw new PyErr("ValueError",`${pyrepr(v)} listede yok`); }
+   yield snap(g,"remove:self.remove_node(node)",`Bulunan düğüm O(1)'de silinecek.`,{node:n},{hl:{[n]:"del"}}); yield* gRemoveNode(g,n); yield snap(g,null,`Bitti: ${g.str()}`,{},{kind:"ok"}); },
+ *reverse(g){ let c=g.head; yield snap(g,"reverse:current = self.head",`reverse(): current = ${L(g,c)}. Düğümler yerinde kalacak.`,{current:c});
+   const fz={freeze:true};
+   while(c){ yield snap(g,"reverse:while current:","current None değil.",{current:c},fz);
+     const nd=N(g)[c]; [nd.prev,nd.next]=[nd.next,nd.prev]; g.steps++; yield snap(g,"reverse:current.prev, current.next = current.next, current.prev",`${D(g,c)}: prev ile next yer değiştirdi.`,{current:c},{freeze:true,hl:{[c]:"found"}});
+     c=nd.prev; yield snap(g,"reverse:current = current.prev",`current = current.prev (eski next) = ${L(g,c)}`,{current:c},fz); }
+   [g.head,g.tail]=[g.tail,g.head]; yield snap(g,"reverse:self.head, self.tail = self.tail, self.head","head ile tail yer değiştirdi.",{},fz);
+   yield snap(g,null,`Bitti: ${g.str()}. ${g.steps} düğümde takas: O(n).`,{},{kind:"ok"}); },
+ *is_palindrome(g){ let l=g.head, r=g.tail; yield snap(g,"is_palindrome:left, right = self.head, self.tail","left baştan, right sondan.",{left:l,right:r});
+   const k=Math.floor(g.size/2); yield snap(g,"is_palindrome:for _ in range(self.size // 2):",`${g.size} // 2 = ${k} karşılaştırma yeterli.`,{left:l,right:r});
+   for(let i=0;i<k;i++){ g.steps++;
+     if(N(g)[l].data!==N(g)[r].data){ yield snap(g,"is_palindrome:if left.data != right.data",`${D(g,l)} ≠ ${D(g,r)}`,{left:l,right:r},{hl:{[l]:"del",[r]:"del"}}); g.out.push("False"); yield snap(g,"is_palindrome:return False","Palindrom değil → False.",{left:l,right:r},{kind:"ok"}); return; }
+     yield snap(g,"is_palindrome:if left.data != right.data",`${D(g,l)} == ${D(g,r)} ✓`,{left:l,right:r},{hl:{[l]:"found",[r]:"found"}});
+     l=N(g)[l].next; r=N(g)[r].prev; yield snap(g,"is_palindrome:right = right.prev","left bir ileri, right bir geri.",{left:l,right:r}); }
+   g.out.push("True"); yield snap(g,"is_palindrome:return True","İki uç ortada buluştu, hepsi eşit → True.",{left:l,right:r},{kind:"ok"}); },
+};
+const CODEMAP={append:["append"],prepend:["prepend"],iter_fwd:["__iter__"],iter_back:["__reversed__"],find:["find"],getitem:["__getitem__","get_node"],
+  insert_after:["find","insert_after"],insert_before:["find","insert_before","insert_after"],insert_at:["insert_at","get_node","insert_before","insert_after"],
+  pop_first:["pop_first","remove_node"],pop_last:["pop_last","remove_node"],remove:["remove","find","remove_node"],reverse:["reverse"],is_palindrome:["is_palindrome"]};
+function runOpAll(g,name,args){ const fr=[]; try{ for(const f of OPS[name](g,args)) fr.push(f); return {fr,err:null}; }catch(e){ if(e instanceof PyErr){ g.gc(); fr.push(snap(g,null,`${e.t}: ${e.m}`,{},{kind:"err"})); return {fr,err:e}; } throw e; } }
+window.__G=G; window.__runOpAll=runOpAll;
+
+function makeLab(host,cfg){
+  host.innerHTML=`<div>
+    <div class="ctrl"><label class="mut" style="font-size:14px">değer <input class="v" value="${esc(cfg.v??5)}" style="width:72px"></label><label class="mut" style="font-size:14px">yeni veri <input class="d" value="${esc(cfg.d??9)}" style="width:72px"></label><label class="mut" style="font-size:14px">indeks <input class="i" type="number" value="${cfg.i??1}" style="width:72px"></label>
+      <button class="rs">Sıfırla</button>${cfg.extra||""}</div>
+    <div class="ctrl ops" style="margin-top:6px">${cfg.ops.map(o=>`<button class="go" data-op="${o[0]}">${esc(o[1])}</button>`).join("")}</div>
+    <div class="vz" style="margin-top:10px"></div>
+    <div class="stepbar"><button data-a="f">⏮</button><button data-a="p">◀ Geri</button><button data-a="play" class="or">⏵ Oynat</button><button data-a="n">İleri ▶</button><button data-a="l">⏭</button></div>
+    <div class="msg"></div><div class="stat"></div></div>
+    <div class="lab2"><div class="cp"></div><div><div class="mut" style="font-size:13px;margin:0 0 4px">Çıktı / dönen değer</div><div class="out"></div></div></div>`;
+  const q=s=>host.querySelector(s);
+  let g, fr=[], k=0, blocks=[], tm=null;
+  const reset=()=>{ g=new G(cfg.init); fr=[snap(g,null,"Hazır. Bir işlem seçin.")]; k=0; blocks=[]; show(); };
+  function show(){ const s=fr[k]; drawList(q(".vz"),s.f);
+    const m=q(".msg"); m.className="msg"+(s.kind?" "+s.kind:""); m.textContent=s.msg;
+    let h=""; let ln=0; blocks.forEach((b,bi)=>{ if(bi) h+=`<div> </div>`; b.lines.forEach((l,i)=>{ h+=`<div data-m="${b.m}" data-i="${i}"><span class="ln">${++ln}</span>${esc(l)}</div>`; }); });
+    q(".cp").innerHTML=h||'<div class="mut" style="padding:6px 12px">Kod, işlem seçilince burada görünür.</div>';
+    if(s.needle){ const [mm,...rest]=s.needle.split(":"); const nd=rest.join(":"); const b=blocks.find(x=>x.m===mm);
+      if(b){ const idx=b.lines.findIndex(l=>l.includes(nd)); const d=q(`.cp [data-m="${mm}"][data-i="${idx}"]`); if(d){ d.classList.add("hl"); const cp=q(".cp"); cp.scrollTop=Math.max(0,d.offsetTop-cp.offsetTop-80); } } }
+    q(".out").innerHTML=s.out.map(esc).join("\n"); q(".stat").textContent=`Adım ${k+1}/${fr.length} · yürünen düğüm: ${s.steps}`;
+    q('[data-a=p]').disabled=q('[data-a=f]').disabled=k===0; q('[data-a=n]').disabled=q('[data-a=l]').disabled=k>=fr.length-1; }
+  function stop(){ clearInterval(tm); tm=null; q('[data-a=play]').textContent="⏵ Oynat"; }
+  function play(){ stop(); if(k>=fr.length-1) return; q('[data-a=play]').textContent="⏸ Durdur"; tm=setInterval(()=>{ if(k<fr.length-1){k++;show();} else stop(); },850); }
+  host.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{ stop(); const op=b.dataset.op;
+    const v=parseVal(q(".v").value), d=parseVal(q(".d").value), i=parseInt(q(".i").value,10)||0;
+    const args={append:[d],prepend:[d],find:[v],getitem:[i],insert_after:[v,d],insert_before:[v,d],insert_at:[i,d],remove:[v]}[op]||[];
+    if(g.chain().length>=7 && ["append","prepend","insert_after","insert_before","insert_at"].includes(op)){ const m=q(".msg"); m.className="msg err"; m.textContent="Çizim için en fazla 7 düğüm. Önce silin."; return; }
+    g.out=[]; g.steps=0; blocks=CODEMAP[op].map(mm=>({m:mm,lines:methodSrc("DoublyLinkedList",mm)}));
+    const r=runOpAll(g,op,args); fr=r.fr; k=0; show(); play(); });
+  q('[data-a=f]').onclick=()=>{stop();k=0;show();}; q('[data-a=p]').onclick=()=>{stop();if(k>0){k--;show();}};
+  q('[data-a=n]').onclick=()=>{stop();if(k<fr.length-1){k++;show();}}; q('[data-a=l]').onclick=()=>{stop();k=fr.length-1;show();};
+  q('[data-a=play]').onclick=()=>{ tm?stop():play(); };
+  q(".rs").onclick=()=>{stop();reset();};
+  if(cfg.preset) host.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{ stop(); cfg.init=JSON.parse(b.dataset.preset); reset(); });
+  reset();
+}
+makeLab($("#lab3"),{init:[3,7,1],ops:[["append","append(yeni veri)"],["prepend","prepend(yeni veri)"],["iter_fwd","list(liste)"],["iter_back","list(reversed(liste))"]],d:9});
+makeLab($("#lab4"),{init:[10,20,30,40,50,60],ops:[["find","find(değer)"],["getitem","liste[indeks]"]],v:40,i:4});
+makeLab($("#lab5"),{init:[3,7,1,9],ops:[["insert_after","insert_after(find(değer), yeni)"],["insert_before","insert_before(find(değer), yeni)"],["insert_at","insert_at(indeks, yeni)"]],v:7,d:5,i:2});
+makeLab($("#lab6"),{init:[3,7,1,9],ops:[["pop_first","pop_first()"],["pop_last","pop_last()"],["remove","remove(değer)"]],v:7});
+makeLab($("#lab7"),{init:["k","a","y","a","k"],ops:[["reverse","reverse()"],["is_palindrome","is_palindrome()"]],preset:true,
+  extra:`<button data-preset='["k","a","y","a","k"]'>kayak</button><button data-preset='["k","a","y","ı","k"]'>kayık</button><button data-preset='[1,2,3,4]'>1 2 3 4</button>`});
+
+/* ================================================================
+   Tarayıcı geçmişi (üst bant)
+   ================================================================ */
+{
+  let g, cur;
+  function reset(){ g=new G(); ["ana sayfa","haberler","hava durumu"].forEach(x=>g.rawAppend(x)); cur=g.tail; draw("history = DoublyLinkedList(); 3 sayfa ziyaret edildi; current = history.tail"); }
+  function draw(code){ drawList($("#brVz"),frameOf(g,{ptrs:{current:cur},hl:{[cur]:"found"}}));
+    $("#brTitle").textContent="📄 "+g.nodes[cur].data; $("#brCode").textContent=code;
+    $("#brBack").disabled=!g.nodes[cur].prev; $("#brFwd").disabled=!g.nodes[cur].next; }
+  $("#brBack").onclick=()=>{ cur=g.nodes[cur].prev; draw("current = current.prev     # O(1)"); };
+  $("#brFwd").onclick=()=>{ cur=g.nodes[cur].next; draw("current = current.next     # O(1)"); };
+  $("#brGo").onclick=()=>{ const v=$("#brUrl").value.trim()||"yeni sayfa"; let cut=0;
+    let c=g.nodes[cur].next; while(c){ cut++; c=g.nodes[c].next; }
+    g.nodes[cur].next=null; g.tail=cur; g.gc(); g.size=g.chain().length;
+    if(g.chain().length>=6){ const h=g.head; g.head=g.nodes[h].next; g.nodes[g.head].prev=null; g.gc(); g.size--; }
+    const n=g.rawAppend(v); cur=n;
+    draw(`current.next = None; tail = current   # ileri yöndeki ${cut} sayfa atıldı\nhistory.append(${pyrepr(v)}); current = history.tail`);
+    const sugg=["spor","ekonomi","bilim","sinema","müzik","tarih","sanat"]; $("#brUrl").value=sugg[Math.floor(Math.random()*sugg.length)]; };
+  $("#brUrl").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#brGo").click(); });
+  $("#brReset").onclick=reset; reset();
+}
+
+/* ================================================================
+   Düğüm atölyesi (Ders 2)
+   ================================================================ */
+{
+  let S; const Lg=s=>S.log.push(s);
+  function reset(){ S={g:new G(),order:[],log:["# Çalıştırılan Python satırları:"],ptr:null,hl:{},out:[]}; draw(); }
+  function opts(sel,none){ sel.innerHTML=(none?'<option value="">None</option>':"")+S.order.map(id=>`<option value="${id}">${id}</option>`).join(""); }
+  function check(){ const g=S.g, bad=[];
+    for(const id of S.order){ const n=g.nodes[id]; if(n.next && g.nodes[n.next].prev!==id) bad.push(`${id}.next is ${n.next}, ama ${n.next}.prev ${g.nodes[n.next].prev||"None"}`);
+      if(n.prev && g.nodes[n.prev].next!==id) bad.push(`${id}.prev is ${n.prev}, ama ${n.prev}.next ${g.nodes[n.prev].next||"None"}`); }
+    const el=$("#nbCheck"); if(!S.order.length){ el.className="msg"; el.textContent="Düğüm oluşturun."; return; }
+    if(bad.length){ el.className="msg err"; el.innerHTML="<b>Simetri bozuk</b> (kesikli kırmızı oklar):<br>"+bad.map(esc).join("<br>"); }
+    else { el.className="msg ok"; el.innerHTML="<b>Simetri tamam:</b> her a.next is b için b.prev is a."; } }
+  function draw(){ const f=frameOf(S.g,{ptrs:S.ptr?{current:S.ptr}:{},hl:S.hl}); f.nodes=Object.fromEntries(S.order.map(id=>[id,{...S.g.nodes[id]}])); drawList($("#nbVz"),f);
+    ["#nbA","#nbC"].forEach(s=>opts($(s))); ["#nbB","#nbD","#nbHead","#nbTail"].forEach(s=>opts($(s),true));
+    $("#nbCode").textContent=S.log.join("\n"); $("#nbOut").textContent=S.out.join("\n"); check(); }
+  function mk(v){ const id="n"+(S.order.length+1); S.g.nodes[id]={data:v,prev:null,next:null,addr:ADDRS[(ADDRSEQ++)%ADDRS.length]}; S.order.push(id); Lg(`${id} = DNode(${pyrepr(v)})`); return id; }
+  $("#nbNew").onclick=()=>{ if(S.order.length>=5){ S.out=["En fazla 5 düğüm."]; return draw(); } const id=mk(parseVal($("#nbVal").value)); S.out=[`${id} oluştu: prev = next = None`]; $("#nbVal").value=String(Math.floor(Math.random()*90)+10); draw(); };
+  $("#nbLinkN").onclick=()=>{ const a=$("#nbA").value,b=$("#nbB").value||null; if(!a) return; S.g.nodes[a].next=b; Lg(`${a}.next = ${b||"None"}`); S.out=[`${a}.next = ${b||"None"}`]; draw(); };
+  $("#nbLinkP").onclick=()=>{ const a=$("#nbC").value,b=$("#nbD").value||null; if(!a) return; S.g.nodes[a].prev=b; Lg(`${a}.prev = ${b||"None"}`); S.out=[`${a}.prev = ${b||"None"}`]; draw(); };
+  $("#nbSet").onclick=()=>{ S.g.head=$("#nbHead").value||null; S.g.tail=$("#nbTail").value||null; Lg(`head = ${S.g.head||"None"}; tail = ${S.g.tail||"None"}`); draw(); };
+  let tm=null;
+  function walk(start,dir){ clearInterval(tm); let c=start, n=0; S.out=[dir==="next"?"İleri: current = head":"Geri: current = tail"]; S.hl={}; draw();
+    tm=setInterval(()=>{ if(c===null){ S.out.push("current is None → bitti."); S.ptr=null; draw(); clearInterval(tm); return; }
+      if(n>=10){ S.out.push("… 10 adımı geçti: döngü var!"); draw(); clearInterval(tm); return; }
+      S.out.push(pystr(S.g.nodes[c].data)); S.hl={[c]:"visit"}; S.ptr=c; draw(); c=S.g.nodes[c][dir]; n++; },600); }
+  $("#nbFwd").onclick=()=>walk(S.g.head,"next"); $("#nbBack").onclick=()=>walk(S.g.tail,"prev");
+  $("#nbReset").onclick=reset;
+  function demo(broken){ reset(); const ids=[12,99,37,4].map(mk);
+    for(let i=0;i<3;i++){ S.g.nodes[ids[i]].next=ids[i+1]; Lg(`${ids[i]}.next = ${ids[i+1]}`); if(!(broken&&i===1)){ S.g.nodes[ids[i+1]].prev=ids[i]; Lg(`${ids[i+1]}.prev = ${ids[i]}`); } else Lg(`# ${ids[i+1]}.prev = ${ids[i]}   ← UNUTULDU`); }
+    S.g.head=ids[0]; S.g.tail=ids[3]; Lg("head = n1; tail = n4"); S.out=[broken?"n3.prev bağlanmadı. İleri ve geri gezip sonuçları karşılaştırın.":"4 düğüm iki yönlü bağlandı."]; draw(); }
+  $("#nbDemo").onclick=()=>demo(false); $("#nbBroken").onclick=()=>demo(true);
+  reset(); demo(false);
+}
+
+/* ================================================================
+   LRU önbellek
+   ================================================================ */
+class JLRU{
+  constructor(cap){ this.cap=cap; this.map=new Map(); this.g=new G(); }
+  get(k){ if(!this.map.has(k)) return {r:null,ev:null,hit:false}; const n=this.map.get(k); const data=this.g.nodes[n].data;
+    this._remove(n); const h=this._prepend(data); this.map.set(k,h); return {r:data[1],hit:true}; }
+  put(k,v){ let ev=null; if(this.map.has(k)) this._remove(this.map.get(k)); else if(this.g.size===this.cap){ const t=this.g.tail; const [ok]=this.g.nodes[t].data; this._remove(t); this.map.delete(ok); ev=ok; }
+    const h=this._prepend([k,v]); this.map.set(k,h); return {ev}; }
+  _remove(n){ const g=this.g, nd=g.nodes[n]; if(nd.prev) g.nodes[nd.prev].next=nd.next; else g.head=nd.next; if(nd.next) g.nodes[nd.next].prev=nd.prev; else g.tail=nd.prev; g.size--; delete g.nodes[n]; }
+  _prepend(d){ const g=this.g, n=g.mk(d); if(g.head===null){ g.head=g.tail=n; } else { g.nodes[n].next=g.head; g.nodes[g.head].prev=n; g.head=n; } g.size++; return n; }
+  keys(){ return this.g.items().map(x=>x[0]); }
+}
+window.__JLRU=JLRU;
+{
+  let c, log;
+  function reset(){ c=new JLRU(3); log=["cache = LRUCache(3)"]; draw(); }
+  function draw(hl){ const f=frameOf(c.g,{hl:hl||{}}); for(const id in f.nodes) f.nodes[id].data=`${f.nodes[id].data[0]}:${f.nodes[id].data[1]}`; drawList($("#lruVz"),f);
+    $("#lruMap").innerHTML=`<tr><th>anahtar</th><th>düğüm</th></tr>`+([...c.map.entries()].map(([k,id])=>`<tr><td>${esc(pyrepr(k))}</td><td>${c.g.nodes[id].addr}</td></tr>`).join("")||`<tr><td colspan="2" class="mut">boş</td></tr>`);
+    $("#lruOut").innerHTML=log.map(l=>l).join("\n"); $("#lruOut").scrollTop=1e6; }
+  const k=()=>$("#lruK").value.trim()||"a", v=()=>parseVal($("#lruV").value);
+  function put(K,V){ const r=c.put(K,V); log.push(esc(`cache.put(${pyrepr(K)}, ${pyrepr(V)})`)+(r.ev!==null?`   <span class="badge ev">${esc(pyrepr(r.ev))} atıldı (en eski)</span>`:"")); draw({[c.g.head]:"new"}); }
+  function get(K){ const r=c.get(K); log.push(esc(`cache.get(${pyrepr(K)}) → ${pyrepr(r.r)}`)+"   "+(r.hit?'<span class="badge hit">isabet: en öne taşındı</span>':'<span class="badge miss">yok</span>')); draw(r.hit?{[c.g.head]:"found"}:{}); }
+  $("#lruPut").onclick=()=>{ put(k(),v()); const nk=String.fromCharCode(97+Math.floor(Math.random()*6)); $("#lruK").value=nk; $("#lruV").value=String(Math.floor(Math.random()*9)+1); };
+  $("#lruGet").onclick=()=>get(k());
+  $("#lruReset").onclick=reset;
+  $("#lruDemo").onclick=()=>{ reset(); put("a",1); put("b",2); put("c",3); get("a"); put("d",4); };
+  reset();
+}
+
+/* ================================================================
+   Karşılaştırma tablosu
+   ================================================================ */
+{
+  const NS=[10,100,1000,10000,100000,1000000,10000000];
+  function upd(){ const n=NS[+$("#cxN").value-1]; $("#cxNl").textContent="N = "+fmt(n);
+    const rows=[["başa ekleme",[n,"O(n)"],[2,"O(1)"],[3,"O(1)"]],["sona ekleme",[1,"amortize O(1)"],[2,"O(1) (tail)"],[3,"O(1)"]],["baştan çıkarma",[n,"O(n)"],[1,"O(1)"],[2,"O(1)"]],
+      ["sondan çıkarma",[1,"O(1)"],[n,"O(n)"],[2,"O(1)"]],["eldeki düğümü silme",[n,"O(n)"],[n,"O(n): önceki aranır"],[2,"O(1)"]],["ortadaki öğeye erişim",[1,"O(1)"],[n/2,"O(n)"],[n/2,"O(n)"]],["geriye gezinme",[n,"O(n)"],[n*n/2,"O(n²) ya da kopya"],[n,"O(n)"]],["düğüm başı ek referans",[0,"yok"],[1,"next"],[2,"prev + next"]]];
+    const cell=([v,t])=>`<td><b class="mono">${fmt(Math.round(v))}</b> <span class="mut" style="font-size:13px">${t}</span></td>`;
+    $("#cxT").innerHTML=`<tr><th>İşlem (adım)</th><th>Python list</th><th>Tek yönlü (head + tail)</th><th>Çift yönlü</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td>${cell(r[1])}${cell(r[2])}${cell(r[3])}</tr>`).join(""); }
+  $("#cxN").oninput=upd; upd();
+}
+
+/* ================================================================
+   6) Ders kontrolleri, gezinme, ilerleme
+   ================================================================ */
+const ORDER=$$(".lesson").map(s=>s.id);
+let PROG=store.get("dl-progress",{});
+function mark(id){ PROG[id]=true; store.set("dl-progress",PROG); drawNav(); }
+function drawNav(){
+  const cur=(location.hash||"#ders-1").slice(1);
+  $("#nav").innerHTML=$$(".lesson").map((s,i)=>`<a href="#${s.id}" class="${s.id===cur?"on":""} ${PROG[s.id]?"done":""}"><span class="ck">${PROG[s.id]?"✓":""}</span>${esc(s.dataset.t)}</a>`).join("");
+  const n=ORDER.filter(id=>PROG[id]).length; $("#progBar").style.width=(100*n/ORDER.length)+"%"; $("#progTxt").textContent=`${n}/${ORDER.length}`;
+}
+function route(){ let id=(location.hash||"#ders-1").slice(1); if(!ORDER.includes(id)) id="ders-1";
+  $$(".lesson").forEach(s=>s.classList.toggle("on",s.id===id)); drawNav();
+  requestAnimationFrame(()=>{ $$(".lesson.on .vz").forEach(()=>{}); window.dispatchEvent(new Event("resize")); }); }
+window.addEventListener("hashchange",()=>{ route(); const s=document.getElementById((location.hash||"#ders-1").slice(1)); if(s) s.scrollIntoView({behavior:"smooth",block:"start"}); });
+$$(".lesson").forEach((s,i)=>{ const p=document.createElement("div"); p.className="pager";
+  p.innerHTML=(i>0?`<a href="#${ORDER[i-1]}"><button>◀ ${esc($$(".lesson")[i-1].dataset.t)}</button></a>`:"<span></span>")+(i<ORDER.length-1?`<a href="#${ORDER[i+1]}"><button class="go">${esc($$(".lesson")[i+1].dataset.t)} ▶</button></a>`:"<span></span>");
+  s.appendChild(p); });
+function quiz(host,Q,onDone){
+  let ans=0, sc=0;
+  host.insertAdjacentHTML("beforeend",Q.map((q,i)=>`<div class="q" data-i="${i}"><div><b>${i+1}.</b> ${q[0]}</div><div class="opts">${q[1].map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join("")}</div><div class="fb"></div></div>`).join(""));
+  host.querySelectorAll(".q").forEach(d=>{ const q=Q[+d.dataset.i];
+    d.querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; ans++; const ok=+b.dataset.k===q[2]; if(ok) sc++;
+      d.querySelectorAll("button").forEach(x=>{ x.disabled=true; x.style.opacity=1; if(+x.dataset.k===q[2]) x.classList.add("r"); }); if(!ok) b.classList.add("w");
+      const fb=d.querySelector(".fb"); fb.className="fb show "+(ok?"g":"b"); fb.innerHTML=(ok?"<b>Doğru.</b> ":"<b>Yanlış.</b> ")+q[3];
+      if(onDone) onDone(sc,ans,Q.length); }); });
+}
+$$("[data-check]").forEach(h=>{ const id=h.closest(".lesson").id; h.innerHTML="<h4>Kontrol</h4>"; quiz(h,CHECKS[h.dataset.check],(sc,a,n)=>{ if(a===n) mark(id); }); });
+quiz($("#finalQ"),CHECKS.final,(sc,a,n)=>{ $("#finalScore").textContent=`Puan: ${sc} / ${a}` + (a===n?` · ${Math.round(100*sc/n)} puan`:""); if(a===n) mark("final"); });
+route();
+
+/* ================================================================
+   7) Kod bulmacaları
+   ================================================================ */
+{
+  let solved=store.get("dl-pz",{});
+  const host=$("#pzs");
+  PUZ.forEach((p,pi)=>{
+    const idx=p.lines.map((_,i)=>i); let cur;
+    const shuffle=()=>{ let a; do{ a=idx.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } } while(p.valid.some(v=>v.join()===a.join())); return a; };
+    cur=shuffle();
+    const d=document.createElement("div"); d.className="pz"; host.appendChild(d);
+    function draw(res){
+      d.innerHTML=`<b>${pi+1}. ${esc(p.title)}</b> ${solved[pi]?'<span style="color:var(--ok);font-weight:600">✓ çözüldü</span>':""}<ol><li class="fixed"><span class="t">${esc(p.sig)}</span></li>${cur.map((li,pos)=>`<li draggable="true" data-p="${pos}" class="${res?(res[pos]?"ok":"no"):""}"><span class="t">${esc("    "+p.lines[li])}</span><button data-u="${pos}" aria-label="yukarı">↑</button><button data-d="${pos}" aria-label="aşağı">↓</button></li>`).join("")}</ol>
+        <div class="row"><button class="go" data-c>Kontrol et</button><button data-s>Karıştır</button><span class="mut" data-m style="font-size:14.5px"></span></div>`;
+      d.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.u; if(i>0){ [cur[i-1],cur[i]]=[cur[i],cur[i-1]]; draw(); } });
+      d.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.d; if(i<cur.length-1){ [cur[i+1],cur[i]]=[cur[i],cur[i+1]]; draw(); } });
+      let from=null;
+      d.querySelectorAll("li[draggable]").forEach(li=>{ li.ondragstart=e=>{ from=+li.dataset.p; li.classList.add("drag"); e.dataTransfer.effectAllowed="move"; try{e.dataTransfer.setData("text/plain","x");}catch(_){} };
+        li.ondragend=()=>li.classList.remove("drag"); li.ondragover=e=>e.preventDefault();
+        li.ondrop=e=>{ e.preventDefault(); const to=+li.dataset.p; if(from===null||from===to) return; const [x]=cur.splice(from,1); cur.splice(to,0,x); from=null; draw(); }; });
+      d.querySelector("[data-s]").onclick=()=>{ cur=shuffle(); draw(); };
+      d.querySelector("[data-c]").onclick=()=>{ const ok=p.valid.some(v=>v.join()===cur.join());
+        if(ok){ solved[pi]=true; store.set("dl-pz",solved); draw(cur.map(()=>true)); d.querySelector("[data-m]").innerHTML=`<b style="color:var(--ok)">Doğru!</b> Bu sıra testlerin hepsini geçiyor.`+(p.valid.length>1?` (Bu bulmacanın ${p.valid.length} doğru sırası var.)`:"");
+          if(PUZ.every((_,i)=>solved[i])) mark("bulmaca"); }
+        else { let best=null, bs=-1; for(const v of p.valid){ const s=v.filter((x,i)=>x===cur[i]).length; if(s>bs){bs=s;best=v;} }
+          draw(cur.map((x,i)=>x===best[i])); d.querySelector("[data-m]").innerHTML=`<b style="color:var(--bad)">Henüz değil.</b> Yeşil satırlar yerinde (${bs}/${cur.length}).`; } };
+    }
+    draw();
+  });
+}
+
+/* ================================================================
+   8) Kod yaz (Pyodide)
+   ================================================================ */
+{
+  let PYO=null, LOADING=null;
+  async function getPy(){
+    if(PYO) return PYO; if(LOADING) return LOADING;
+    LOADING=(async()=>{ $("#pyState").textContent="Python yükleniyor (yaklaşık 10 MB, bir kez)…";
+      await new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"; s.onload=res; s.onerror=()=>rej(new Error("yüklenemedi")); document.head.appendChild(s); });
+      $("#pyState").textContent="Python başlatılıyor…";
+      PYO=await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"}); $("#pyState").textContent="Python hazır."; return PYO; })();
+    try{ return await LOADING; }catch(e){ LOADING=null; throw e; } }
+  const done=store.get("dl-tasks",{});
+  $("#tasks").innerHTML=TASKS.tasks.map((t,i)=>`<div class="task" data-i="${i}"><b>Görev ${i+1}: ${esc(t.title)}</b> <span class="mut st">${done[t.id]?"✓ geçti":""}</span><p style="font-size:15.5px">${t.desc}</p>
+    <textarea spellcheck="false" aria-label="Kodunuz">${esc(store.get("dl-code-"+t.id,t.starter))}</textarea>
+    <div class="row"><button class="go" data-run>Testleri çalıştır</button><button data-reset>Başlangıç koduna dön</button><button data-sol>Örnek çözümü göster</button></div>
+    <div class="res">Testler burada görünecek.</div><pre class="code" data-solbox hidden>${esc(t.solution)}</pre></div>`).join("");
+  $$("#tasks .task").forEach(d=>{ const t=TASKS.tasks[+d.dataset.i], ta=d.querySelector("textarea"), res=d.querySelector(".res");
+    ta.addEventListener("keydown",e=>{ if(e.key==="Tab"){ e.preventDefault(); const s=ta.selectionStart; ta.value=ta.value.slice(0,s)+"    "+ta.value.slice(ta.selectionEnd); ta.selectionStart=ta.selectionEnd=s+4; } });
+    ta.addEventListener("input",()=>store.set("dl-code-"+t.id,ta.value));
+    d.querySelector("[data-reset]").onclick=()=>{ ta.value=t.starter; store.set("dl-code-"+t.id,t.starter); };
+    d.querySelector("[data-sol]").onclick=()=>{ const b=d.querySelector("[data-solbox]"); b.hidden=!b.hidden; };
+    d.querySelector("[data-run]").onclick=async()=>{ const btn=d.querySelector("[data-run]"); btn.disabled=true; res.textContent="Çalışıyor…";
+      let out=""; try{ const py=await getPy(); py.setStdout({batched:s=>{out+=s+"\n";}}); py.setStderr({batched:s=>{out+=s+"\n";}});
+        const g=py.globals.get("dict")();
+        const code=PY+"\n"+TASKS.head+"\n"+ta.value+"\n"+t.tests+"\nprint(f\"\\n{sum(ok)}/{len(ok)} test geçti\")\n";
+        try{ await py.runPythonAsync(code,{globals:g}); }catch(e){ const m=String(e.message||e); const L=m.split("\n"); const i=L.findIndex(l=>l.includes('File "<exec>"')); out+=(i>=0?L.slice(i):L.slice(-3)).join("\n"); }
+        g.destroy(); res.textContent=out.trim()||"(çıktı yok)";
+        const m=out.match(/(\d+)\/(\d+) test geçti/); if(m&&m[1]===m[2]){ done[t.id]=true; store.set("dl-tasks",done); d.querySelector(".st").textContent="✓ geçti"; if(TASKS.tasks.every(x=>done[x.id])) mark("kodla"); }
+      }catch(e){ res.textContent="Python yorumlayıcısı yüklenemedi (internet bağlantısı ya da tarayıcı kısıtlaması). Örnek çözümü inceleyip kodu kendi bilgisayarınızda deneyebilirsiniz: Tam kod aşağıda."; $("#pyState").textContent="Python yüklenemedi."; }
+      finally{ btn.disabled=false; } }; });
+  $("#fullCode").textContent=PY;
+  $("#cpAll").onclick=async()=>{ try{ await navigator.clipboard.writeText(PY); $("#cpMsg").textContent="Kopyalandı."; }catch(e){ $("#cpMsg").textContent="Kopyalanamadı: kodu seçip kopyalayın."; } };
+}
+
+}
+</script>
+</body>
+</html>
